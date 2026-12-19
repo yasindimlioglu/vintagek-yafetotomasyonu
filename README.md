@@ -108,6 +108,17 @@ Bu proje, **Microsoft SQL Server (MSSQL)** üzerinde **3NF (Üçüncü Normal Fo
 
 ---
 
+## Faz 5: Scrapbook / Kolaj Vintage Arayüzü & Görsel Varlıklar (`Assets`)
+
+### Aşama 16: Görsel Varlıklar ve Scrapbook Arayüz Dönüşümü
+- [x] **16.1** `Assets` klasörünün oluşturulması ve özel Scrapbook görsellerinin (`0xjpgx3a1ccc.jpg`, `REFA86A000.jpg`, sidebar deri/denim dokusu, 4 vintage ürün görseli) üretilip `.csproj` içine eklenmesi — **Yapıldı**
+- [x] **16.2** `sp_DashboardVerileri` prosedürüne dönem filtresi (`Bu Ay`, `Son 3 Ay`, `Tüm Zamanlar`) ve ilk 4 stoklu ürün listesinin eklenmesi — **Yapıldı**
+- [x] **16.3** `VintageTheme.cs` içine yırtık kağıt (torn paper / scrapbook) kenar çizimi, parşömen `#EFE6D8`, koyu deri `#3D261C`, kiremit-bordo `#6E2C23`/`#9A4C38` ve `Georgia Bold Italic` tipografisinin eklenmesi — **Yapıldı**
+- [x] **16.4** `Form1` tam genişlik `0xjpgx3a1ccc.jpg` üst banner, `230px` koyu deri/denim sidebar (`REFA86A000.jpg` rozet + `Vintage Forever` alt etiket), `StatusStrip` (`Bağlantı Durumu: Aktif`, `Kullanıcı: Admin`, canlı saat), 4 yırtık kağıt KPI kartı, `Son Satışlar`, dönem filtreli `Satış Grafiği`, 4 resimli `Stok Durumu` ve `Hızlı İşlemler` panellerinin uygulanması — **Yapıldı**
+- [x] **16.5** `MSBuild.exe` (`Debug` & `Release`) derleme ve tüm görsellerin/formların çalışma zamanı doğrulaması — **Yapıldı**
+
+---
+
 ## Veritabanı Çalıştırma Sırası
 ```powershell
 sqlcmd -S localhost -E -C -f 65001 -i sql/01_CreateDatabase.sql

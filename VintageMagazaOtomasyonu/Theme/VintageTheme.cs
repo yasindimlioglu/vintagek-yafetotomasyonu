@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.IO;
 using System.Reflection;
 using System.Windows.Forms;
 
@@ -8,47 +10,54 @@ namespace VintageMagazaOtomasyonu.Theme
 {
     public enum VintageButtonKind
     {
-        PrimaryOlive,     // Adaçayı / Soft Zeytin (#4F6354) - Ekle / Güncelle / Listele / Pozitif
-        DangerBurgundy,   // Modern Vintage Terracotta (#9A4C38) - Sil / Arşiv / Ana Vurgu
-        MenuEspresso,     // Sidebar Antrasit-Kahve (#1F1C19)
-        SecondaryBrass    // Nötr Krem-Beyaz Buton (#FFFFFF, ince #E2DCD0 kenarlık)
+        PrimaryOlive,     // Koyu Ahşap / Deri Kahvesi (#3D2C22) - Ekle / Güncelle / Listele
+        DangerBurgundy,   // Kiremit-Bordo (#6E2C23) - Sil / Arşive Çek / Aktif Menü
+        MenuEspresso,     // Sidebar Koyu Ahşap/Deri (#3D2C22)
+        SecondaryBrass    // Eskitme Parşömen Kağıdı Buton (#EFE6D8)
     }
 
     /// <summary>
-    /// Modern Vintage / Editorial tasarım sistemi:
-    /// Ferah sıcak krem zemin (#F7F4EE), saf beyaz kartlar (#FFFFFF),
-    /// antrasit-kahve sidebar (#1F1C19), terracotta (#9A4C38) ve adaçayı (#4F6354) vurgular.
+    /// Scrapbook / Kolaj Vintage Tasarım Sistemi:
+    /// Yırtık parşömen kağıdı (#EFE6D8), koyu deri/denim sidebar (#1F1C19 / #29201A),
+    /// koyu ahşap butonlar (#3D2C22), kiremit-bordo vurgular (#6E2C23 / #9A4C38),
+    /// Georgia Bold Italic başlıklar ve Segoe UI Semibold veriler.
     /// </summary>
     public static class VintageTheme
     {
-        // Modern Vintage / Editorial Renk Paleti
-        public static readonly Color BgCanvas = ColorTranslator.FromHtml("#F7F4EE");        // Ana zemin (ferah sıcak krem)
-        public static readonly Color BgStone = BgCanvas;                                    // Uyumlu alias
-        public static readonly Color SidebarBg = ColorTranslator.FromHtml("#1F1C19");       // Sol menü (yumuşak mat antrasit-kahve)
-        public static readonly Color SidebarHover = ColorTranslator.FromHtml("#2E2924");    // Sidebar hover
-        public static readonly Color CardBg = ColorTranslator.FromHtml("#FFFFFF");          // Kartlar ve tablo zemini
-        public static readonly Color BgCream = CardBg;                                      // Uyumlu alias
-        public static readonly Color GridAltRow = ColorTranslator.FromHtml("#FAF8F4");      // Hafif alternatif satır
-        public static readonly Color BgCreamAlt = GridAltRow;                               // Uyumlu alias
-        public static readonly Color GridHeaderBg = ColorTranslator.FromHtml("#F0EBE1");    // Sade başlık zemini
-        public static readonly Color GridSelectionBg = ColorTranslator.FromHtml("#EFE6D8"); // Mavi seçim yerine sıcak bej
-        public static readonly Color BorderSubtle = ColorTranslator.FromHtml("#E2DCD0");    // İnce 1px taş grisi kenarlık
-        public static readonly Color AntiqueBrass = BorderSubtle;                           // Uyumlu alias
-        public static readonly Color Terracotta = ColorTranslator.FromHtml("#9A4C38");      // Ana vurgu (Modern Vintage Terracotta)
-        public static readonly Color Burgundy = Terracotta;                                 // Uyumlu alias
-        public static readonly Color Sage = ColorTranslator.FromHtml("#4F6354");            // İkincil vurgu (Adaçayı / Soft Zeytin)
-        public static readonly Color OliveGreen = Sage;                                     // Uyumlu alias
-        public static readonly Color Espresso = ColorTranslator.FromHtml("#1E1B18");        // Koyu füme başlıklar
-        public static readonly Color TextDark = ColorTranslator.FromHtml("#1E1B18");        // Ana koyu metin
-        public static readonly Color TextMuted = ColorTranslator.FromHtml("#6E655E");       // Alt açıklamalar (yumuşak gri-kahve)
-        public static readonly Color TextLight = ColorTranslator.FromHtml("#FAF8F5");       // Koyu zemin üstü açık metin
+        private static readonly Dictionary<string, Image> _imageCache = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
+
+        // Scrapbook / Kolaj Vintage Renk Paleti
+        public static readonly Color BgCanvas = ColorTranslator.FromHtml("#DDD0BC");        // Eskitme sıcak kraft-parşömen ana zemin
+        public static readonly Color BgStone = BgCanvas;
+        public static readonly Color SidebarBg = ColorTranslator.FromHtml("#1F1C19");       // Koyu deri / denim tabanı
+        public static readonly Color SidebarWood = ColorTranslator.FromHtml("#29201A");     // Koyu ahşap alt ton
+        public static readonly Color SidebarBtn = ColorTranslator.FromHtml("#3D2C22");      // Menü butonu koyu ahşap/deri
+        public static readonly Color SidebarBtnHover = ColorTranslator.FromHtml("#4F392C"); // Menü hover
+        public static readonly Color StatusBg = ColorTranslator.FromHtml("#231A13");        // StatusStrip koyu ahşap
+        public static readonly Color CardBg = ColorTranslator.FromHtml("#EFE6D8");          // Eskitme parşömen kart zemini
+        public static readonly Color BgCream = CardBg;
+        public static readonly Color CardLight = ColorTranslator.FromHtml("#F7F1E6");       // Açık parşömen tablo/grafik zemini
+        public static readonly Color GridAltRow = ColorTranslator.FromHtml("#EFE6D8");      // Alternatif satır parşömen
+        public static readonly Color BgCreamAlt = GridAltRow;
+        public static readonly Color GridHeaderBg = ColorTranslator.FromHtml("#3D261C");    // Koyu deri kahvesi sütun başlığı
+        public static readonly Color GridSelectionBg = ColorTranslator.FromHtml("#E2D5C0"); // Açık bej seçim rengi (mavi yok)
+        public static readonly Color BorderSubtle = ColorTranslator.FromHtml("#C4B39B");    // Eskitme kağıt kenar çizgisi
+        public static readonly Color AntiqueBrass = ColorTranslator.FromHtml("#B08D42");    // Antik pirinç / hardal detay
+        public static readonly Color Terracotta = ColorTranslator.FromHtml("#9A4C38");      // Grafik ve kiremit vurgu
+        public static readonly Color Burgundy = ColorTranslator.FromHtml("#6E2C23");        // Aktif buton / kiremit-bordo
+        public static readonly Color Sage = ColorTranslator.FromHtml("#4F6354");            // Pozitif durum vurgu
+        public static readonly Color Espresso = ColorTranslator.FromHtml("#2B1A10");        // Eskitme koyu kahve başlık
+        public static readonly Color TextDark = ColorTranslator.FromHtml("#2B1A10");        // Ana koyu kahve metin
+        public static readonly Color TextMuted = ColorTranslator.FromHtml("#5E4B3C");       // Alt açıklama metni
+        public static readonly Color TextLight = ColorTranslator.FromHtml("#FAF3E0");       // Koyu zemin üstü kırık beyaz
 
         // Tipografi
-        public static readonly Font LogoFont = new Font("Georgia", 13.5f, FontStyle.Bold);
-        public static readonly Font TitleFont = new Font("Georgia", 15.5f, FontStyle.Bold);
-        public static readonly Font SubTitleFont = new Font("Segoe UI", 9.5f, FontStyle.Regular);
-        public static readonly Font SectionFont = new Font("Segoe UI Semibold", 10.5f, FontStyle.Regular);
-        public static readonly Font KpiValueFont = new Font("Georgia", 20f, FontStyle.Bold);
+        public static readonly Font LogoFont = new Font("Georgia", 12.5f, FontStyle.Bold | FontStyle.Italic);
+        public static readonly Font BannerTitleFont = new Font("Georgia", 20f, FontStyle.Bold | FontStyle.Italic);
+        public static readonly Font TitleFont = new Font("Georgia", 14.5f, FontStyle.Bold | FontStyle.Italic);
+        public static readonly Font SubTitleFont = new Font("Segoe UI Semibold", 9f, FontStyle.Regular);
+        public static readonly Font SectionFont = new Font("Georgia", 11.5f, FontStyle.Bold | FontStyle.Italic);
+        public static readonly Font KpiValueFont = new Font("Georgia", 19.5f, FontStyle.Bold);
         public static readonly Font BodyFont = new Font("Segoe UI", 9.5f, FontStyle.Regular);
         public static readonly Font BodyBoldFont = new Font("Segoe UI Semibold", 9.5f, FontStyle.Regular);
         public static readonly Font ButtonFont = new Font("Segoe UI Semibold", 9.5f, FontStyle.Regular);
@@ -70,28 +79,135 @@ namespace VintageMagazaOtomasyonu.Theme
             }
         }
 
-        public static GraphicsPath CreateRoundedRectPath(Rectangle bounds, int radius)
+        /// <summary>
+        /// Assets klasöründen görseli dosya kilidi bırakmadan (belleğe kopyalayarak) yükler.
+        /// </summary>
+        public static Image LoadAssetImage(string fileName)
         {
-            int d = radius * 2;
-            var path = new GraphicsPath();
-            if (radius <= 0 || bounds.Width <= d || bounds.Height <= d)
+            if (string.IsNullOrWhiteSpace(fileName)) return null;
+            if (_imageCache.ContainsKey(fileName)) return _imageCache[fileName];
+
+            string baseDir = AppDomain.CurrentDomain.BaseDirectory;
+            string asmDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? baseDir;
+            string[] candidates =
             {
-                path.AddRectangle(bounds);
-                return path;
+                Path.Combine(asmDir, "Assets", fileName),
+                Path.Combine(baseDir, "Assets", fileName),
+                Path.Combine(asmDir, "..", "..", "Assets", fileName),
+                Path.Combine(asmDir, "..", "..", "..", "Assets", fileName),
+                Path.Combine(baseDir, "..", "..", "Assets", fileName)
+            };
+
+            foreach (string path in candidates)
+            {
+                if (File.Exists(path))
+                {
+                    try
+                    {
+                        using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                        using (var img = Image.FromStream(fs))
+                        {
+                            var bmp = new Bitmap(img);
+                            _imageCache[fileName] = bmp;
+                            return bmp;
+                        }
+                    }
+                    catch
+                    {
+                        return null;
+                    }
+                }
             }
 
-            path.AddArc(bounds.X, bounds.Y, d, d, 180, 90);
-            path.AddArc(bounds.Right - d, bounds.Y, d, d, 270, 90);
-            path.AddArc(bounds.Right - d, bounds.Bottom - d, d, d, 0, 90);
-            path.AddArc(bounds.X, bounds.Bottom - d, d, d, 90, 90);
-            path.CloseFigure();
+            return null;
+        }
+
+        public static void DrawCoverImage(Graphics g, Image img, Rectangle dest)
+        {
+            if (img == null || dest.Width <= 0 || dest.Height <= 0) return;
+
+            float destRatio = (float)dest.Width / dest.Height;
+            float imgRatio = (float)img.Width / img.Height;
+
+            Rectangle src;
+            if (imgRatio > destRatio)
+            {
+                int srcW = (int)(img.Height * destRatio);
+                int srcX = (img.Width - srcW) / 2;
+                src = new Rectangle(srcX, 0, srcW, img.Height);
+            }
+            else
+            {
+                int srcH = (int)(img.Width / destRatio);
+                int srcY = (img.Height - srcH) / 2;
+                src = new Rectangle(0, srcY, img.Width, srcH);
+            }
+
+            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            g.DrawImage(img, dest, src, GraphicsUnit.Pixel);
+        }
+
+        /// <summary>
+        /// Deterministik yırtık kağıt (deckled torn paper) poligonu oluşturur.
+        /// </summary>
+        public static GraphicsPath CreateTornPaperPath(Rectangle bounds, int jagAmp = 3, int step = 12)
+        {
+            var points = new List<PointF>();
+            int left = bounds.Left;
+            int top = bounds.Top;
+            int right = bounds.Right;
+            int bottom = bounds.Bottom;
+
+            if (bounds.Width <= 20 || bounds.Height <= 20)
+            {
+                var fallback = new GraphicsPath();
+                fallback.AddRectangle(bounds);
+                return fallback;
+            }
+
+            int[] pattern = { 0, 2, -1, 3, 1, -2, 2, 0, 3, -1, 1, 2 };
+            int idx = 0;
+
+            // Üst kenar (soldan sağa)
+            for (int x = left; x < right; x += step)
+            {
+                float dy = (pattern[idx++ % pattern.Length] * jagAmp) / 3f;
+                points.Add(new PointF(x, top + Math.Max(0, dy)));
+            }
+            points.Add(new PointF(right, top + 1));
+
+            // Sağ kenar (yukarıdan aşağı)
+            for (int y = top + step; y < bottom; y += step)
+            {
+                float dx = (pattern[idx++ % pattern.Length] * jagAmp) / 3f;
+                points.Add(new PointF(right - Math.Max(0, dx), y));
+            }
+            points.Add(new PointF(right - 1, bottom));
+
+            // Alt kenar (sağdan sola)
+            for (int x = right - step; x > left; x -= step)
+            {
+                float dy = (pattern[idx++ % pattern.Length] * jagAmp) / 3f;
+                points.Add(new PointF(x, bottom - Math.Max(0, dy)));
+            }
+            points.Add(new PointF(left, bottom - 1));
+
+            // Sol kenar (aşağıdan yukarı)
+            for (int y = bottom - step; y > top; y -= step)
+            {
+                float dx = (pattern[idx++ % pattern.Length] * jagAmp) / 3f;
+                points.Add(new PointF(left + Math.Max(0, dx), y));
+            }
+
+            var path = new GraphicsPath();
+            path.AddPolygon(points.ToArray());
             return path;
         }
 
         /// <summary>
-        /// GDI+ GraphicsPath ile 10px yuvarlatılmış köşeli, 1px #E2DCD0 kenarlıklı modern beyaz kart.
+        /// REFA86A000.jpg dokusu, yırtık kağıt kenarı, yumuşak gölge ve üst bant detayı ile Scrapbook kartı çizer.
         /// </summary>
-        public static void ApplyRoundedCard(Control card, int radius = 10, Color? leftStripeColor = null)
+        public static void ApplyTornPaperCard(Control card, bool drawTape = true, bool lighterWash = false)
         {
             if (card == null) return;
             EnableDoubleBuffer(card);
@@ -100,35 +216,83 @@ namespace VintageMagazaOtomasyonu.Theme
             card.Paint += (s, e) =>
             {
                 var c = s as Control;
-                if (c == null || c.Width <= 4 || c.Height <= 4) return;
+                if (c == null || c.Width <= 12 || c.Height <= 12) return;
 
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-                var rect = new Rectangle(0, 0, c.Width - 1, c.Height - 1);
+                var shadowRect = new Rectangle(4, 5, c.Width - 6, c.Height - 7);
+                var paperRect = new Rectangle(1, 2, c.Width - 6, c.Height - 7);
 
-                using (var path = CreateRoundedRectPath(rect, radius))
-                using (var fillBrush = new SolidBrush(CardBg))
-                using (var borderPen = new Pen(BorderSubtle, 1f))
+                using (var shadowPath = CreateTornPaperPath(shadowRect, 3, 14))
+                using (var shadowBrush = new SolidBrush(Color.FromArgb(42, 35, 22, 14)))
                 {
-                    e.Graphics.FillPath(fillBrush, path);
+                    e.Graphics.FillPath(shadowBrush, shadowPath);
+                }
 
-                    if (leftStripeColor.HasValue)
+                using (var paperPath = CreateTornPaperPath(paperRect, 3, 14))
+                {
+                    var oldClip = e.Graphics.Clip;
+                    e.Graphics.SetClip(paperPath);
+
+                    Image parchment = LoadAssetImage("REFA86A000.jpg");
+                    if (parchment != null)
                     {
-                        var oldClip = e.Graphics.Clip;
-                        e.Graphics.SetClip(path);
-                        using (var stripeBrush = new SolidBrush(leftStripeColor.Value))
+                        DrawCoverImage(e.Graphics, parchment, paperRect);
+                        int alpha = lighterWash ? 185 : 135;
+                        Color washColor = lighterWash ? CardLight : CardBg;
+                        using (var wash = new SolidBrush(Color.FromArgb(alpha, washColor)))
                         {
-                            e.Graphics.FillRectangle(stripeBrush, 0, 0, 5, c.Height);
+                            e.Graphics.FillRectangle(wash, paperRect);
                         }
-                        e.Graphics.Clip = oldClip;
+                    }
+                    else
+                    {
+                        using (var fill = new SolidBrush(lighterWash ? CardLight : CardBg))
+                        {
+                            e.Graphics.FillPath(fill, paperPath);
+                        }
                     }
 
-                    e.Graphics.DrawPath(borderPen, path);
+                    e.Graphics.Clip = oldClip;
+
+                    using (var borderPen = new Pen(BorderSubtle, 1.1f))
+                    {
+                        e.Graphics.DrawPath(borderPen, paperPath);
+                    }
+                }
+
+                if (drawTape && c.Width > 90)
+                {
+                    int tapeW = Math.Min(64, c.Width / 4);
+                    var tapeRect = new Rectangle((c.Width - tapeW) / 2, 0, tapeW, 11);
+                    using (var tapeBrush = new SolidBrush(Color.FromArgb(145, 206, 185, 148)))
+                    using (var tapePen = new Pen(Color.FromArgb(95, 130, 108, 76), 1f))
+                    {
+                        e.Graphics.FillRectangle(tapeBrush, tapeRect);
+                        e.Graphics.DrawRectangle(tapePen, tapeRect);
+                    }
                 }
             };
         }
 
         /// <summary>
-        /// Alt formlar için tek başına açıldığında görünen, gömülü modda gizlenen sade üst şerit.
+        /// Eskitme parşömen kağıdı tarzı aksiyon/hızlı işlem butonu.
+        /// </summary>
+        public static void StyleScrapbookQuickButton(Button btn)
+        {
+            EnableDoubleBuffer(btn);
+            btn.FlatStyle = FlatStyle.Flat;
+            btn.BackColor = CardBg;
+            btn.ForeColor = TextDark;
+            btn.Font = new Font("Segoe UI Semibold", 10f);
+            btn.FlatAppearance.BorderSize = 1;
+            btn.FlatAppearance.BorderColor = ColorTranslator.FromHtml("#9E876C");
+            btn.FlatAppearance.MouseOverBackColor = GridSelectionBg;
+            btn.Cursor = Cursors.Hand;
+            btn.AutoEllipsis = true;
+        }
+
+        /// <summary>
+        /// Alt formlar için tek başına açıldığında görünen, gömülü modda gizlenen üst başlık.
         /// </summary>
         public static Panel CreateHeader(Form form, string title, string subtitle)
         {
@@ -138,22 +302,22 @@ namespace VintageMagazaOtomasyonu.Theme
                 Tag = "FormHeader",
                 Dock = DockStyle.Top,
                 Height = 68,
-                BackColor = CardBg,
+                BackColor = GridHeaderBg,
                 Padding = new Padding(20, 10, 20, 10)
             };
 
             var bottomBorder = new Panel
             {
                 Dock = DockStyle.Bottom,
-                Height = 1,
-                BackColor = BorderSubtle
+                Height = 2,
+                BackColor = AntiqueBrass
             };
 
             var lblTitle = new Label
             {
                 Text = title,
                 Font = TitleFont,
-                ForeColor = TextDark,
+                ForeColor = TextLight,
                 AutoSize = true,
                 Location = new Point(20, 10)
             };
@@ -162,9 +326,9 @@ namespace VintageMagazaOtomasyonu.Theme
             {
                 Text = subtitle,
                 Font = SubTitleFont,
-                ForeColor = TextMuted,
+                ForeColor = GridSelectionBg,
                 AutoSize = true,
-                Location = new Point(22, 39)
+                Location = new Point(22, 40)
             };
 
             headerPanel.Controls.Add(lblTitle);
@@ -179,9 +343,6 @@ namespace VintageMagazaOtomasyonu.Theme
             return headerPanel;
         }
 
-        /// <summary>
-        /// Alt formu Form1 içindeki pnlContent'e gömerken iç başlığı gizler ve yerleşimi yukarı taşır.
-        /// </summary>
         public static void PrepareForEmbeddedHost(Form child, int hostWidth, int hostHeight)
         {
             if (child == null) return;
@@ -244,55 +405,43 @@ namespace VintageMagazaOtomasyonu.Theme
             switch (kind)
             {
                 case VintageButtonKind.PrimaryOlive:
-                    btn.BackColor = Sage;
+                    btn.BackColor = SidebarBtn;
                     btn.ForeColor = TextLight;
-                    btn.FlatAppearance.MouseOverBackColor = Color.FromArgb(95, 118, 101);
-                    ApplyRoundedRegion(btn, 8);
+                    btn.FlatAppearance.BorderSize = 1;
+                    btn.FlatAppearance.BorderColor = AntiqueBrass;
+                    btn.FlatAppearance.MouseOverBackColor = SidebarBtnHover;
                     break;
                 case VintageButtonKind.DangerBurgundy:
-                    btn.BackColor = Terracotta;
+                    btn.BackColor = Burgundy;
                     btn.ForeColor = TextLight;
-                    btn.FlatAppearance.MouseOverBackColor = Color.FromArgb(176, 94, 72);
-                    ApplyRoundedRegion(btn, 8);
+                    btn.FlatAppearance.BorderSize = 1;
+                    btn.FlatAppearance.BorderColor = AntiqueBrass;
+                    btn.FlatAppearance.MouseOverBackColor = Terracotta;
                     break;
                 case VintageButtonKind.MenuEspresso:
-                    btn.BackColor = SidebarBg;
-                    btn.ForeColor = ColorTranslator.FromHtml("#DDD5C7");
-                    btn.FlatAppearance.MouseOverBackColor = SidebarHover;
+                    btn.BackColor = SidebarBtn;
+                    btn.ForeColor = TextLight;
+                    btn.FlatAppearance.BorderSize = 0;
+                    btn.FlatAppearance.MouseOverBackColor = SidebarBtnHover;
                     break;
                 case VintageButtonKind.SecondaryBrass:
                     btn.BackColor = CardBg;
                     btn.ForeColor = TextDark;
                     btn.FlatAppearance.BorderSize = 1;
-                    btn.FlatAppearance.BorderColor = BorderSubtle;
-                    btn.FlatAppearance.MouseOverBackColor = GridHeaderBg;
-                    ApplyRoundedRegion(btn, 8);
+                    btn.FlatAppearance.BorderColor = ColorTranslator.FromHtml("#9E876C");
+                    btn.FlatAppearance.MouseOverBackColor = GridSelectionBg;
                     break;
             }
-        }
-
-        private static void ApplyRoundedRegion(Button btn, int radius)
-        {
-            EventHandler updateRegion = (s, e) =>
-            {
-                if (btn.Width <= radius * 2 || btn.Height <= radius * 2) return;
-                using (var path = CreateRoundedRectPath(new Rectangle(0, 0, btn.Width, btn.Height), radius))
-                {
-                    btn.Region = new Region(path);
-                }
-            };
-            btn.Resize += updateRegion;
-            updateRegion(btn, EventArgs.Empty);
         }
 
         public static void StyleGrid(DataGridView grid, bool fillColumns = false)
         {
             EnableDoubleBuffer(grid);
-            grid.BackgroundColor = CardBg;
+            grid.BackgroundColor = CardLight;
             grid.BorderStyle = BorderStyle.None;
             grid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
             grid.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
-            grid.GridColor = BorderSubtle;
+            grid.GridColor = ColorTranslator.FromHtml("#D8C9B0");
             grid.EnableHeadersVisualStyles = false;
             grid.ReadOnly = true;
             grid.AllowUserToAddRows = false;
@@ -305,34 +454,34 @@ namespace VintageMagazaOtomasyonu.Theme
                 : DataGridViewAutoSizeColumnsMode.DisplayedCells;
 
             grid.ColumnHeadersDefaultCellStyle.BackColor = GridHeaderBg;
-            grid.ColumnHeadersDefaultCellStyle.ForeColor = TextDark;
+            grid.ColumnHeadersDefaultCellStyle.ForeColor = TextLight;
             grid.ColumnHeadersDefaultCellStyle.SelectionBackColor = GridHeaderBg;
-            grid.ColumnHeadersDefaultCellStyle.SelectionForeColor = TextDark;
+            grid.ColumnHeadersDefaultCellStyle.SelectionForeColor = TextLight;
             grid.ColumnHeadersDefaultCellStyle.Font = GridHeaderFont;
             grid.ColumnHeadersDefaultCellStyle.Padding = new Padding(8, 6, 8, 6);
-            grid.ColumnHeadersHeight = 40;
+            grid.ColumnHeadersHeight = 38;
             grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
 
-            grid.DefaultCellStyle.BackColor = CardBg;
+            grid.DefaultCellStyle.BackColor = CardLight;
             grid.DefaultCellStyle.ForeColor = TextDark;
             grid.DefaultCellStyle.Font = BodyFont;
             grid.DefaultCellStyle.SelectionBackColor = GridSelectionBg;
             grid.DefaultCellStyle.SelectionForeColor = TextDark;
             grid.DefaultCellStyle.Padding = new Padding(8, 3, 8, 3);
 
-            grid.AlternatingRowsDefaultCellStyle.BackColor = GridAltRow;
+            grid.AlternatingRowsDefaultCellStyle.BackColor = CardBg;
             grid.AlternatingRowsDefaultCellStyle.ForeColor = TextDark;
             grid.AlternatingRowsDefaultCellStyle.SelectionBackColor = GridSelectionBg;
             grid.AlternatingRowsDefaultCellStyle.SelectionForeColor = TextDark;
 
-            grid.RowTemplate.Height = 34;
+            grid.RowTemplate.Height = 32;
         }
 
         public static void StyleGroupBox(GroupBox grp)
         {
             EnableDoubleBuffer(grp);
             grp.BackColor = CardBg;
-            grp.ForeColor = TextDark;
+            grp.ForeColor = Burgundy;
             grp.Font = SectionFont;
         }
 
@@ -353,7 +502,7 @@ namespace VintageMagazaOtomasyonu.Theme
                     ctrl.ForeColor = TextDark;
                     if (!(ctrl is DateTimePicker))
                     {
-                        ctrl.BackColor = ColorTranslator.FromHtml("#FCFBF8");
+                        ctrl.BackColor = CardLight;
                     }
                 }
                 else if (ctrl is CheckBox)
@@ -369,10 +518,6 @@ namespace VintageMagazaOtomasyonu.Theme
             }
         }
 
-        /// <summary>
-        /// Gömülü tek-pencere modunda Trigger loglarına geçişi Form1 üzerinden yapar;
-        /// bağımsız açılışta modal diyalog kullanır.
-        /// </summary>
         public static void OpenLogsForTable(Form caller, string tableName)
         {
             var main = Application.OpenForms["Form1"] as Form1;

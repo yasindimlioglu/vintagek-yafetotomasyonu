@@ -1,6 +1,7 @@
 using System;
 using System.Data;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 using System.Windows.Forms.DataVisualization.Charting;
 using VintageMagazaOtomasyonu.Data;
@@ -13,18 +14,26 @@ namespace VintageMagazaOtomasyonu
     {
         private Button _activeMenuButton;
         private Form _currentEmbeddedForm;
+        private string _activePageTitle = "Genel Bakış";
+        private bool _isInitializing = true;
 
         public Form1()
         {
             InitializeComponent();
-            ApplyEditorialTheme();
+            ApplyScrapbookTheme();
+            cmbGrafikDonem.SelectedIndex = 0; // "Bu Ay"
+            _isInitializing = false;
             SetActiveMenuButton(btnNavAnaSayfa);
+            UpdateClockText();
+            tmrClock.Start();
             LoadDashboardData();
         }
 
-        private void ApplyEditorialTheme()
+        private void ApplyScrapbookTheme()
         {
             VintageTheme.EnableDoubleBuffer(this);
+            VintageTheme.EnableDoubleBuffer(pnlBanner);
+            VintageTheme.EnableDoubleBuffer(pnlSidebar);
             VintageTheme.EnableDoubleBuffer(pnlContent);
             VintageTheme.EnableDoubleBuffer(tlpDashboard);
 
@@ -32,15 +41,35 @@ namespace VintageMagazaOtomasyonu
             ForeColor = VintageTheme.TextDark;
             Font = VintageTheme.BodyFont;
 
-            // Sol Sabit Menü (#1F1C19)
-            pnlSidebar.BackColor = VintageTheme.SidebarBg;
-            pnlLogo.BackColor = VintageTheme.SidebarBg;
-            pnlLogoDivider.BackColor = Color.FromArgb(52, 46, 40);
-            lblSidebarLogo.Font = VintageTheme.LogoFont;
-            lblSidebarLogo.ForeColor = VintageTheme.TextLight;
-            lblSidebarSub.Font = new Font("Segoe UI", 8.5f, FontStyle.Regular);
-            lblSidebarSub.ForeColor = ColorTranslator.FromHtml("#A69D93");
+            // 1. Üst Tam Genişlik Banner (0xjpgx3a1ccc.jpg)
+            pnlBanner.BackColor = VintageTheme.SidebarBg;
+            pnlBanner.Paint += PnlBanner_Paint;
+            VintageTheme.StyleButton(btnYenile, VintageButtonKind.SecondaryBrass);
+            btnYenile.Font = new Font("Segoe UI Semibold", 8.5f);
 
+            // 2. Sol Sabit Sidebar (~232px, koyu yıpranmış deri/denim dokusu)
+            pnlSidebar.BackColor = VintageTheme.SidebarBg;
+            pnlSidebar.Paint += PnlSidebar_Paint;
+            pnlMenuHost.BackColor = Color.Transparent;
+
+            // Üst Rozet (REFA86A000.jpg - VINTAGE Kıyafet Otomasyonu)
+            VintageTheme.ApplyTornPaperCard(pnlSidebarBadge, drawTape: true, lighterWash: false);
+            pnlSidebarBadge.BackColor = Color.Transparent;
+            lblBadgeTop.Font = new Font("Georgia", 13.5f, FontStyle.Bold | FontStyle.Italic);
+            lblBadgeTop.ForeColor = VintageTheme.Burgundy;
+            lblBadgeTop.BackColor = Color.Transparent;
+            lblBadgeBottom.Font = new Font("Georgia", 9f, FontStyle.Bold | FontStyle.Italic);
+            lblBadgeBottom.ForeColor = VintageTheme.TextDark;
+            lblBadgeBottom.BackColor = Color.Transparent;
+
+            // Alt Etiket (Vintage Forever)
+            VintageTheme.ApplyTornPaperCard(pnlVintageForever, drawTape: false, lighterWash: false);
+            pnlVintageForever.BackColor = Color.Transparent;
+            lblVintageForever.Font = new Font("Georgia", 10.5f, FontStyle.Bold | FontStyle.Italic);
+            lblVintageForever.ForeColor = VintageTheme.Burgundy;
+            lblVintageForever.BackColor = Color.Transparent;
+
+            // Menü Butonları (#3D2C22, aktif #6E2C23)
             Button[] menuButtons =
             {
                 btnNavAnaSayfa, btnNavUrunler, btnNavTedarik, btnNavKategoriler,
@@ -50,123 +79,231 @@ namespace VintageMagazaOtomasyonu
             {
                 VintageTheme.StyleButton(btn, VintageButtonKind.MenuEspresso);
                 btn.TextAlign = ContentAlignment.MiddleLeft;
-                btn.Padding = new Padding(22, 0, 12, 0);
+                btn.Padding = new Padding(14, 0, 8, 0);
+                btn.Paint += MenuButton_Paint;
             }
 
-            pnlSidebarFooter.BackColor = VintageTheme.SidebarBg;
-            lblDbStatus.Font = new Font("Segoe UI", 8f, FontStyle.Regular);
-            lblDbStatus.ForeColor = ColorTranslator.FromHtml("#9E958C");
+            // 3. Alt Durum Çubuğu (StatusStrip #231A13)
+            statusStrip.BackColor = VintageTheme.StatusBg;
+            statusStrip.ForeColor = VintageTheme.TextLight;
+            statusStrip.Font = new Font("Segoe UI Semibold", 8.5f);
+            tsLblBaglanti.ForeColor = ColorTranslator.FromHtml("#A8D0A0");
+            tsLblKullanici.ForeColor = VintageTheme.TextLight;
+            tsLblSaat.ForeColor = VintageTheme.GridSelectionBg;
 
-            // Üst Sade Başlık Şeridi (#FFFFFF + 1px #E2DCD0 alt çizgi)
-            pnlTopHeader.BackColor = VintageTheme.CardBg;
-            pnlTopHeaderLine.BackColor = VintageTheme.BorderSubtle;
-            lblPageTitle.Font = new Font("Georgia", 15f, FontStyle.Bold);
-            lblPageTitle.ForeColor = VintageTheme.TextDark;
-            lblTopMeta.Font = new Font("Segoe UI", 9f, FontStyle.Regular);
-            lblTopMeta.ForeColor = VintageTheme.TextMuted;
-            lblTopMeta.Text = "Vintage Kıyafet Otomasyonu  •  " + DateTime.Now.ToString("dd MMMM yyyy");
-
-            VintageTheme.StyleButton(btnYenile, VintageButtonKind.SecondaryBrass);
-            btnYenile.Font = new Font("Segoe UI Semibold", 8.5f);
-
-            // Ana İçerik Alanı (#F7F4EE)
-            pnlMainHost.BackColor = VintageTheme.BgCanvas;
+            // 4. Ana İçerik ve Yırtık Kağıt KPI Kartları
             pnlContent.BackColor = VintageTheme.BgCanvas;
             tlpDashboard.BackColor = VintageTheme.BgCanvas;
 
-            // 4 Yuvarlatılmış KPI Kartı (10px radius, sol dikey şerit)
-            StyleKpiCard(pnlKpi1, lblKpi1Title, lblKpi1Value, lblKpi1Sub, VintageTheme.Sage);
-            StyleKpiCard(pnlKpi2, lblKpi2Title, lblKpi2Value, lblKpi2Sub, VintageTheme.Terracotta);
-            StyleKpiCard(pnlKpi3, lblKpi3Title, lblKpi3Value, lblKpi3Sub, VintageTheme.Terracotta);
-            StyleKpiCard(pnlKpi4, lblKpi4Title, lblKpi4Value, lblKpi4Sub, VintageTheme.Sage);
+            StyleKpiCard(pnlKpi1, lblKpi1Title, lblKpi1Value, lblKpi1Sub, VintageTheme.TextDark);
+            StyleKpiCard(pnlKpi2, lblKpi2Title, lblKpi2Value, lblKpi2Sub, VintageTheme.Burgundy);
+            StyleKpiCard(pnlKpi3, lblKpi3Title, lblKpi3Value, lblKpi3Sub, VintageTheme.Burgundy);
+            StyleKpiCard(pnlKpi4, lblKpi4Title, lblKpi4Value, lblKpi4Sub, VintageTheme.TextDark);
 
-            // Orta & Alt Yuvarlatılmış Kartlar (#FFFFFF, 10px radius, #E2DCD0 ince çerçeve)
-            StyleEditorialCard(pnlCardSonSatislar, lblHeaderSonSatislar, null);
-            StyleEditorialCard(pnlCardGrafik, lblHeaderGrafik, lblSubGrafik);
-            StyleEditorialCard(pnlCardHizli, lblHeaderHizli, null);
-            StyleEditorialCard(pnlCardStokOzeti, lblHeaderStokOzeti, lblStokAltBilgi);
+            // 5. Orta & Alt Yırtık Kağıt Kartları
+            StyleScrapbookSectionCard(pnlCardSonSatislar, lblHeaderSonSatislar, lighterWash: false);
+            StyleScrapbookSectionCard(pnlCardGrafik, lblHeaderGrafik, lighterWash: true);
+            StyleScrapbookSectionCard(pnlCardStokDurumu, lblHeaderStokDurumu, lighterWash: false);
+            StyleScrapbookSectionCard(pnlCardHizli, lblHeaderHizli, lighterWash: false);
 
-            // Tümünü Gör (Modern terracotta flat link butonu)
+            pnlHeaderSonSatislar.BackColor = Color.Transparent;
+            pnlHeaderGrafik.BackColor = Color.Transparent;
+            pnlHeaderStokDurumu.BackColor = Color.Transparent;
+            pnlHeaderHizli.BackColor = Color.Transparent;
+            tlpStokItems.BackColor = Color.Transparent;
+            tlpHizli.BackColor = Color.Transparent;
+
+            lblStokSub.Font = new Font("Segoe UI Semibold", 8.5f);
+            lblStokSub.ForeColor = VintageTheme.TextMuted;
+            lblStokSub.BackColor = Color.Transparent;
+
+            // Tümünü Gör -> link/buton
             btnTumunuGor.FlatStyle = FlatStyle.Flat;
             btnTumunuGor.FlatAppearance.BorderSize = 0;
-            btnTumunuGor.BackColor = VintageTheme.CardBg;
-            btnTumunuGor.ForeColor = VintageTheme.Terracotta;
+            btnTumunuGor.BackColor = Color.Transparent;
+            btnTumunuGor.ForeColor = VintageTheme.Burgundy;
             btnTumunuGor.Font = new Font("Segoe UI Semibold", 9f);
             btnTumunuGor.FlatAppearance.MouseOverBackColor = VintageTheme.GridSelectionBg;
             btnTumunuGor.Cursor = Cursors.Hand;
 
-            // Tablolar (Mavi seçim hatası düzeltilmiş, yatay ince çizgili)
-            VintageTheme.StyleGrid(dgvSonSatislar, fillColumns: true);
-            VintageTheme.StyleGrid(dgvStokOzeti, fillColumns: true);
+            // Grafik Dönem ComboBox
+            cmbGrafikDonem.Font = new Font("Segoe UI Semibold", 8.5f);
+            cmbGrafikDonem.BackColor = VintageTheme.CardLight;
+            cmbGrafikDonem.ForeColor = VintageTheme.TextDark;
 
-            // Hızlı İşlem Butonları (Yuvarlatılmış, ferah, hover efektli)
-            Button[] quickButtons = { btnHizliUrun, btnHizliSatis, btnHizliMusteri, btnHizliRapor };
-            foreach (Button qBtn in quickButtons)
-            {
-                qBtn.FlatStyle = FlatStyle.Flat;
-                qBtn.BackColor = VintageTheme.BgCanvas;
-                qBtn.ForeColor = VintageTheme.TextDark;
-                qBtn.Font = new Font("Segoe UI Semibold", 10f);
-                qBtn.FlatAppearance.BorderSize = 1;
-                qBtn.FlatAppearance.BorderColor = VintageTheme.BorderSubtle;
-                qBtn.FlatAppearance.MouseOverBackColor = VintageTheme.GridSelectionBg;
-                qBtn.Cursor = Cursors.Hand;
-                qBtn.AutoEllipsis = true;
-            }
+            // Son Satışlar DataGridView
+            VintageTheme.StyleGrid(dgvSonSatislar, fillColumns: true);
+
+            // Stok Durumu 4 Mini Yırtık Kağıt Ürün Etiketi
+            StyleMiniProductCard(pnlStokItem0, picStok0, lblStokAd0, lblStokBilgi0);
+            StyleMiniProductCard(pnlStokItem1, picStok1, lblStokAd1, lblStokBilgi1);
+            StyleMiniProductCard(pnlStokItem2, picStok2, lblStokAd2, lblStokBilgi2);
+            StyleMiniProductCard(pnlStokItem3, picStok3, lblStokAd3, lblStokBilgi3);
+
+            // Hızlı İşlemler (Eskitme Kağıt Butonlar)
+            VintageTheme.StyleScrapbookQuickButton(btnHizliYeniUrun);
+            VintageTheme.StyleScrapbookQuickButton(btnHizliStokGuncelle);
+            VintageTheme.StyleScrapbookQuickButton(btnHizliSatisYap);
+            VintageTheme.StyleScrapbookQuickButton(btnHizliMusteriEkle);
 
             ConfigureSalesChartTheme();
         }
 
-        private void StyleKpiCard(Panel card, Label title, Label value, Label sub, Color stripeColor)
+        private void PnlBanner_Paint(object sender, PaintEventArgs e)
         {
-            VintageTheme.ApplyRoundedCard(card, radius: 10, leftStripeColor: stripeColor);
-            title.Font = new Font("Segoe UI Semibold", 8.5f);
-            title.ForeColor = VintageTheme.TextMuted;
-            title.BackColor = VintageTheme.CardBg;
+            var rect = pnlBanner.ClientRectangle;
+            if (rect.Width <= 0 || rect.Height <= 0) return;
+
+            Image bannerImg = VintageTheme.LoadAssetImage("0xjpgx3a1ccc.jpg");
+            if (bannerImg != null)
+            {
+                VintageTheme.DrawCoverImage(e.Graphics, bannerImg, rect);
+                using (var overlay = new LinearGradientBrush(
+                    rect,
+                    Color.FromArgb(125, 24, 15, 10),
+                    Color.FromArgb(145, 31, 20, 14),
+                    LinearGradientMode.Horizontal))
+                {
+                    e.Graphics.FillRectangle(overlay, rect);
+                }
+            }
+            else
+            {
+                using (var b = new SolidBrush(VintageTheme.SidebarWood))
+                {
+                    e.Graphics.FillRectangle(b, rect);
+                }
+            }
+
+            // İnce antik altın alt şerit
+            using (var brassPen = new Pen(VintageTheme.AntiqueBrass, 2f))
+            {
+                e.Graphics.DrawLine(brassPen, 0, rect.Height - 1, rect.Width, rect.Height - 1);
+            }
+
+            // Ortalanmış Scrapbook Banner Başlığı + Aktif Sayfa Bilgisi
+            e.Graphics.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+            string mainTitle = "VINTAGE KIYAFET OTOMASYONU";
+            string subLine = "•   " + _activePageTitle + "   •";
+
+            using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+            using (var shadowBrush = new SolidBrush(Color.FromArgb(170, 15, 9, 5)))
+            using (var titleBrush = new SolidBrush(VintageTheme.TextLight))
+            using (var subBrush = new SolidBrush(VintageTheme.GridSelectionBg))
+            {
+                var titleRect = new Rectangle(120, 8, rect.Width - 240, 44);
+                var shadowRect = new Rectangle(titleRect.X + 2, titleRect.Y + 2, titleRect.Width, titleRect.Height);
+                e.Graphics.DrawString(mainTitle, VintageTheme.BannerTitleFont, shadowBrush, shadowRect, sf);
+                e.Graphics.DrawString(mainTitle, VintageTheme.BannerTitleFont, titleBrush, titleRect, sf);
+
+                var subRect = new Rectangle(120, 50, rect.Width - 240, 26);
+                e.Graphics.DrawString(subLine, VintageTheme.SubTitleFont, subBrush, subRect, sf);
+            }
+        }
+
+        private void PnlSidebar_Paint(object sender, PaintEventArgs e)
+        {
+            var rect = pnlSidebar.ClientRectangle;
+            if (rect.Width <= 0 || rect.Height <= 0) return;
+
+            Image tex = VintageTheme.LoadAssetImage("sidebar_leather_denim.jpg");
+            if (tex != null)
+            {
+                VintageTheme.DrawCoverImage(e.Graphics, tex, rect);
+                using (var darkWash = new SolidBrush(Color.FromArgb(85, 24, 18, 14)))
+                {
+                    e.Graphics.FillRectangle(darkWash, rect);
+                }
+            }
+            else
+            {
+                using (var b = new SolidBrush(VintageTheme.SidebarBg))
+                {
+                    e.Graphics.FillRectangle(b, rect);
+                }
+            }
+
+            using (var borderPen = new Pen(VintageTheme.AntiqueBrass, 2f))
+            {
+                e.Graphics.DrawLine(borderPen, rect.Width - 1, 0, rect.Width - 1, rect.Height);
+            }
+        }
+
+        private void MenuButton_Paint(object sender, PaintEventArgs e)
+        {
+            var btn = sender as Button;
+            if (btn == null || btn != _activeMenuButton) return;
+
+            using (var accent = new SolidBrush(VintageTheme.AntiqueBrass))
+            {
+                e.Graphics.FillRectangle(accent, 0, 3, 4, btn.Height - 6);
+            }
+        }
+
+        private void StyleKpiCard(Panel card, Label title, Label value, Label sub, Color titleColor)
+        {
+            VintageTheme.ApplyTornPaperCard(card, drawTape: true, lighterWash: false);
+            title.Font = new Font("Georgia", 10.5f, FontStyle.Bold | FontStyle.Italic);
+            title.ForeColor = titleColor;
+            title.BackColor = Color.Transparent;
 
             value.Font = VintageTheme.KpiValueFont;
             value.ForeColor = VintageTheme.TextDark;
-            value.BackColor = VintageTheme.CardBg;
+            value.BackColor = Color.Transparent;
 
-            sub.Font = new Font("Segoe UI", 8.5f);
+            sub.Font = new Font("Segoe UI Semibold", 8.5f);
             sub.ForeColor = VintageTheme.TextMuted;
-            sub.BackColor = VintageTheme.CardBg;
+            sub.BackColor = Color.Transparent;
             sub.AutoEllipsis = true;
         }
 
-        private void StyleEditorialCard(Panel card, Label title, Label subtitle)
+        private void StyleScrapbookSectionCard(Panel card, Label title, bool lighterWash)
         {
-            VintageTheme.ApplyRoundedCard(card, radius: 10);
-            title.Font = new Font("Georgia", 11.5f, FontStyle.Bold);
+            VintageTheme.ApplyTornPaperCard(card, drawTape: false, lighterWash: lighterWash);
+            title.Font = VintageTheme.SectionFont;
             title.ForeColor = VintageTheme.TextDark;
-            title.BackColor = VintageTheme.CardBg;
+            title.BackColor = Color.Transparent;
+        }
 
-            if (subtitle != null)
-            {
-                subtitle.Font = new Font("Segoe UI", 8.5f);
-                subtitle.ForeColor = VintageTheme.TextMuted;
-                subtitle.BackColor = VintageTheme.CardBg;
-                subtitle.AutoEllipsis = true;
-            }
+        private void StyleMiniProductCard(Panel card, PictureBox pic, Label lblName, Label lblStock)
+        {
+            VintageTheme.ApplyTornPaperCard(card, drawTape: true, lighterWash: true);
+            card.Cursor = Cursors.Hand;
+
+            pic.SizeMode = PictureBoxSizeMode.Zoom;
+            pic.BackColor = VintageTheme.CardLight;
+            pic.Cursor = Cursors.Hand;
+
+            lblName.Font = new Font("Georgia", 8.5f, FontStyle.Bold);
+            lblName.ForeColor = VintageTheme.TextDark;
+            lblName.BackColor = Color.Transparent;
+            lblName.AutoEllipsis = true;
+            lblName.Cursor = Cursors.Hand;
+
+            lblStock.Font = new Font("Segoe UI Semibold", 8.5f);
+            lblStock.BackColor = VintageTheme.Burgundy;
+            lblStock.ForeColor = VintageTheme.TextLight;
+            lblStock.TextAlign = ContentAlignment.MiddleCenter;
+            lblStock.Cursor = Cursors.Hand;
         }
 
         private void ConfigureSalesChartTheme()
         {
-            chartSatislar.BackColor = VintageTheme.CardBg;
+            chartSatislar.BackColor = VintageTheme.CardLight;
             chartSatislar.BorderlineDashStyle = ChartDashStyle.NotSet;
             chartSatislar.Legends.Clear();
 
             var area = chartSatislar.ChartAreas[0];
-            area.BackColor = VintageTheme.CardBg;
+            area.BackColor = VintageTheme.CardLight;
             area.AxisX.MajorGrid.Enabled = false;
             area.AxisY.MajorGrid.Enabled = true;
-            area.AxisY.MajorGrid.LineColor = VintageTheme.GridHeaderBg;
+            area.AxisY.MajorGrid.LineColor = Color.FromArgb(90, 196, 179, 155);
             area.AxisY.MajorGrid.LineDashStyle = ChartDashStyle.Dot;
             area.AxisX.LineColor = VintageTheme.BorderSubtle;
             area.AxisY.LineWidth = 0;
             area.AxisY.MajorTickMark.Enabled = false;
             area.AxisX.MajorTickMark.Enabled = false;
-            area.AxisX.LabelStyle.ForeColor = VintageTheme.TextMuted;
+            area.AxisX.LabelStyle.ForeColor = VintageTheme.TextDark;
             area.AxisY.LabelStyle.ForeColor = VintageTheme.TextMuted;
             area.AxisX.LabelStyle.Font = new Font("Segoe UI Semibold", 8.5f);
             area.AxisY.LabelStyle.Font = new Font("Segoe UI", 8f);
@@ -176,7 +313,8 @@ namespace VintageMagazaOtomasyonu
             var series = chartSatislar.Series[0];
             series.ChartType = SeriesChartType.Column;
             series.Color = VintageTheme.Terracotta;
-            series.BorderWidth = 0;
+            series.BorderColor = VintageTheme.Burgundy;
+            series.BorderWidth = 1;
             series.IsValueShownAsLabel = true;
             series.LabelForeColor = VintageTheme.TextDark;
             series.Font = new Font("Segoe UI Semibold", 8.5f);
@@ -188,14 +326,14 @@ namespace VintageMagazaOtomasyonu
         {
             if (_activeMenuButton != null)
             {
-                _activeMenuButton.BackColor = VintageTheme.SidebarBg;
-                _activeMenuButton.ForeColor = ColorTranslator.FromHtml("#DDD5C7");
+                _activeMenuButton.BackColor = VintageTheme.SidebarBtn;
+                _activeMenuButton.Invalidate();
             }
             _activeMenuButton = selected;
             if (_activeMenuButton != null)
             {
-                _activeMenuButton.BackColor = VintageTheme.Terracotta;
-                _activeMenuButton.ForeColor = VintageTheme.TextLight;
+                _activeMenuButton.BackColor = VintageTheme.Burgundy;
+                _activeMenuButton.Invalidate();
             }
         }
 
@@ -213,7 +351,8 @@ namespace VintageMagazaOtomasyonu
         {
             DisposeCurrentChild();
             SetActiveMenuButton(btnNavAnaSayfa);
-            lblPageTitle.Text = "Genel Bakış";
+            _activePageTitle = "Genel Bakış";
+            pnlBanner.Invalidate();
             tlpDashboard.Visible = true;
             tlpDashboard.BringToFront();
             LoadDashboardData();
@@ -223,7 +362,8 @@ namespace VintageMagazaOtomasyonu
         {
             DisposeCurrentChild();
             SetActiveMenuButton(navBtn);
-            lblPageTitle.Text = pageTitle;
+            _activePageTitle = pageTitle;
+            pnlBanner.Invalidate();
             tlpDashboard.Visible = false;
 
             _currentEmbeddedForm = child;
@@ -243,22 +383,37 @@ namespace VintageMagazaOtomasyonu
             OpenPageInPanel(btnNavLoglar, "İşlem Logları (Trigger Denetimi)", new FrmIslemLoglari(tableFilter));
         }
 
+        private Image GetThumbnailForProduct(string categoryName, string productName, int slotIndex)
+        {
+            string[] orderedSet =
+            {
+                "urun_2_leather.jpg",
+                "urun_1_denim.jpg",
+                "urun_3_dress.jpg",
+                "urun_4_bag.jpg"
+            };
+            return VintageTheme.LoadAssetImage(orderedSet[slotIndex % orderedSet.Length]);
+        }
+
         private void LoadDashboardData()
         {
             string info;
             bool ok = SqlHelper.TestConnection(out info);
-            lblDbStatus.Text = ok
-                ? "● VintageMagazaDB Bağlı (localhost)"
-                : "○ Bağlantı Hatası";
-            lblDbStatus.ForeColor = ok
-                ? ColorTranslator.FromHtml("#9EB8A3")
-                : ColorTranslator.FromHtml("#E09383");
+            tsLblBaglanti.Text = ok
+                ? "● Bağlantı Durumu: Aktif (VintageMagazaDB)"
+                : "○ Bağlantı Durumu: Hata";
+            tsLblBaglanti.ForeColor = ok
+                ? ColorTranslator.FromHtml("#A8D0A0")
+                : ColorTranslator.FromHtml("#F29C8E");
 
             if (!ok) return;
 
             try
             {
-                DataSet ds = SqlHelper.ExecuteDataSet("sp_DashboardVerileri");
+                string donemSecim = string.IsNullOrWhiteSpace(cmbGrafikDonem.Text) ? "Bu Ay" : cmbGrafikDonem.Text;
+                DataSet ds = SqlHelper.ExecuteDataSet(
+                    "sp_DashboardVerileri",
+                    SqlHelper.Param("@DonemFiltre", donemSecim));
 
                 if (ds.Tables.Count >= 1 && ds.Tables[0].Rows.Count > 0)
                 {
@@ -272,47 +427,115 @@ namespace VintageMagazaOtomasyonu
                     int arsiv = Convert.ToInt32(r["ArsivdekiUrunSayisi"]);
 
                     lblKpi1Value.Text = satistaki.ToString("N0");
-                    lblKpi1Sub.Text = string.Format("Satışta • {0} adet stok", toplamStok);
+                    lblKpi1Sub.Text = string.Format("Satışta • {0} stok", toplamStok);
 
                     lblKpi2Value.Text = string.Format("{0:N2} ₺", bugun);
                     lblKpi2Sub.Text = "Günlük mağaza cirosu";
 
-                    lblKpi3Value.Text = string.Format("{0:N2} ₺", genel);
-                    lblKpi3Sub.Text = string.Format("Bu ay: {0:N2} ₺", buAy);
+                    lblKpi3Value.Text = string.Format("{0:N2} ₺", buAy);
+                    lblKpi3Sub.Text = string.Format("Genel Toplam: {0:N2} ₺", genel);
 
                     lblKpi4Value.Text = musteri.ToString("N0");
                     lblKpi4Sub.Text = string.Format("Arşivde: {0} ürün", arsiv);
 
-                    lblStokAltBilgi.Text = string.Format("{0} aktif • {1} arşivde", satistaki, arsiv);
+                    lblStokSub.Text = string.Format("Aktif: {0}  •  Arşivde: {1}", satistaki, arsiv);
                 }
 
                 if (ds.Tables.Count >= 2)
                 {
                     dgvSonSatislar.DataSource = ds.Tables[1];
+                    if (dgvSonSatislar.Columns.Contains("Tarih")) dgvSonSatislar.Columns["Tarih"].FillWeight = 82;
+                    if (dgvSonSatislar.Columns.Contains("Ürün")) dgvSonSatislar.Columns["Ürün"].FillWeight = 215;
+                    if (dgvSonSatislar.Columns.Contains("Adet")) dgvSonSatislar.Columns["Adet"].FillWeight = 46;
                     if (dgvSonSatislar.Columns.Contains("Tutar"))
+                    {
+                        dgvSonSatislar.Columns["Tutar"].FillWeight = 82;
                         dgvSonSatislar.Columns["Tutar"].DefaultCellStyle.Format = "N2";
+                    }
+                    if (dgvSonSatislar.Columns.Contains("Müşteri")) dgvSonSatislar.Columns["Müşteri"].FillWeight = 115;
                 }
 
                 if (ds.Tables.Count >= 3)
                 {
                     var series = chartSatislar.Series[0];
                     series.Points.Clear();
+                    decimal maxVal = 0;
                     foreach (DataRow row in ds.Tables[2].Rows)
                     {
                         string label = Convert.ToString(row["Etiket"]);
                         decimal val = Convert.ToDecimal(row["GunlukCiro"]);
+                        if (val > maxVal) maxVal = val;
                         series.Points.AddXY(label, val);
+                    }
+
+                    var area = chartSatislar.ChartAreas[0];
+                    if (maxVal > 0)
+                    {
+                        double ceilTop = Math.Ceiling((double)(maxVal * 1.25m) / 500.0) * 500.0;
+                        area.AxisY.Maximum = ceilTop;
+                    }
+                    else
+                    {
+                        area.AxisY.Maximum = double.NaN;
                     }
                 }
 
-                if (ds.Tables.Count >= 4)
+                if (ds.Tables.Count >= 5)
                 {
-                    dgvStokOzeti.DataSource = ds.Tables[3];
+                    PopulateTopStockCards(ds.Tables[4]);
                 }
             }
             catch (Exception ex)
             {
-                lblDbStatus.Text = "Hata: " + ex.Message;
+                tsLblBaglanti.Text = "○ Veri Hatası: " + ex.Message;
+            }
+        }
+
+        private void PopulateTopStockCards(DataTable topProducts)
+        {
+            Panel[] cards = { pnlStokItem0, pnlStokItem1, pnlStokItem2, pnlStokItem3 };
+            PictureBox[] pics = { picStok0, picStok1, picStok2, picStok3 };
+            Label[] names = { lblStokAd0, lblStokAd1, lblStokAd2, lblStokAd3 };
+            Label[] stocks = { lblStokBilgi0, lblStokBilgi1, lblStokBilgi2, lblStokBilgi3 };
+
+            for (int i = 0; i < 4; i++)
+            {
+                if (i < topProducts.Rows.Count)
+                {
+                    DataRow r = topProducts.Rows[i];
+                    string ad = Convert.ToString(r["UrunAdi"]);
+                    string kat = Convert.ToString(r["KategoriAdi"]);
+                    string donem = Convert.ToString(r["Donem"]);
+                    int stok = Convert.ToInt32(r["StokAdedi"]);
+                    decimal fiyat = Convert.ToDecimal(r["SatisFiyati"]);
+
+                    cards[i].Visible = true;
+                    pics[i].Image = GetThumbnailForProduct(kat, ad, i);
+                    names[i].Text = string.Format("{0} ({1})", ad, donem);
+                    stocks[i].Text = string.Format("Stok: {0}  •  {1:N0} ₺", stok, fiyat);
+                }
+                else
+                {
+                    cards[i].Visible = false;
+                }
+            }
+        }
+
+        private void UpdateClockText()
+        {
+            tsLblSaat.Text = DateTime.Now.ToString("dd.MM.yyyy   HH:mm:ss");
+        }
+
+        private void tmrClock_Tick(object sender, EventArgs e)
+        {
+            UpdateClockText();
+        }
+
+        private void cmbGrafikDonem_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (!_isInitializing && _currentEmbeddedForm == null)
+            {
+                LoadDashboardData();
             }
         }
 
@@ -366,24 +589,29 @@ namespace VintageMagazaOtomasyonu
             OpenPageInPanel(btnNavSatislar, "Satış İşlemleri", new FrmSatislar());
         }
 
-        private void btnHizliUrun_Click(object sender, EventArgs e)
+        private void StokCard_Click(object sender, EventArgs e)
         {
             OpenPageInPanel(btnNavUrunler, "Ürün Kataloğu", new FrmUrunler());
         }
 
-        private void btnHizliSatis_Click(object sender, EventArgs e)
+        private void btnHizliYeniUrun_Click(object sender, EventArgs e)
+        {
+            OpenPageInPanel(btnNavUrunler, "Ürün Kataloğu", new FrmUrunler());
+        }
+
+        private void btnHizliStokGuncelle_Click(object sender, EventArgs e)
+        {
+            OpenPageInPanel(btnNavUrunler, "Ürün Kataloğu (Stok Güncelle)", new FrmUrunler());
+        }
+
+        private void btnHizliSatisYap_Click(object sender, EventArgs e)
         {
             OpenPageInPanel(btnNavSatislar, "Satış İşlemleri", new FrmSatislar());
         }
 
-        private void btnHizliMusteri_Click(object sender, EventArgs e)
+        private void btnHizliMusteriEkle_Click(object sender, EventArgs e)
         {
             OpenPageInPanel(btnNavMusteriler, "Müşteriler", new FrmMusteriler());
-        }
-
-        private void btnHizliRapor_Click(object sender, EventArgs e)
-        {
-            OpenPageInPanel(btnNavRaporlar, "Raporlar & Özel Analizler", new FrmRaporlar());
         }
 
         private void btnYenile_Click(object sender, EventArgs e)
@@ -392,14 +620,9 @@ namespace VintageMagazaOtomasyonu
             {
                 LoadDashboardData();
             }
-            else
+            else if (_activeMenuButton != null)
             {
-                // Aktif gömülü sayfayı yeniden yükleyerek verileri tazele
-                Button active = _activeMenuButton;
-                if (active != null)
-                {
-                    active.PerformClick();
-                }
+                _activeMenuButton.PerformClick();
             }
         }
     }

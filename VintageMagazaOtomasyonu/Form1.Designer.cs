@@ -4,15 +4,19 @@ namespace VintageMagazaOtomasyonu
     {
         private System.ComponentModel.IContainer components = null;
 
-        private System.Windows.Forms.Panel pnlSidebar, pnlLogo, pnlLogoDivider, pnlSidebarFooter;
-        private System.Windows.Forms.Label lblSidebarLogo, lblSidebarSub, lblDbStatus;
-        private System.Windows.Forms.Button btnNavAnaSayfa, btnNavUrunler, btnNavTedarik, btnNavKategoriler, btnNavSiparisler, btnNavSatislar, btnNavMusteriler, btnNavRaporlar, btnNavLoglar;
-
-        private System.Windows.Forms.Panel pnlMainHost, pnlTopHeader, pnlTopHeaderLine, pnlContent;
-        private System.Windows.Forms.Label lblPageTitle, lblTopMeta;
+        private System.Windows.Forms.Panel pnlBanner;
         private System.Windows.Forms.Button btnYenile;
 
-        private System.Windows.Forms.TableLayoutPanel tlpDashboard, tlpKpi, tlpMiddle, tlpBottom, tlpHizli;
+        private System.Windows.Forms.Panel pnlSidebar, pnlSidebarBadge, pnlMenuHost, pnlVintageForever;
+        private System.Windows.Forms.Label lblBadgeTop, lblBadgeBottom, lblVintageForever;
+        private System.Windows.Forms.Button btnNavAnaSayfa, btnNavUrunler, btnNavTedarik, btnNavKategoriler, btnNavSiparisler, btnNavSatislar, btnNavMusteriler, btnNavRaporlar, btnNavLoglar;
+
+        private System.Windows.Forms.StatusStrip statusStrip;
+        private System.Windows.Forms.ToolStripStatusLabel tsLblBaglanti, tsLblKullanici, tsLblSpacer, tsLblSaat;
+        private System.Windows.Forms.Timer tmrClock;
+
+        private System.Windows.Forms.Panel pnlContent;
+        private System.Windows.Forms.TableLayoutPanel tlpDashboard, tlpKpi, tlpMiddle, tlpBottom, tlpStokItems, tlpHizli;
 
         private System.Windows.Forms.Panel pnlKpi1, pnlKpi2, pnlKpi3, pnlKpi4;
         private System.Windows.Forms.Label lblKpi1Title, lblKpi1Value, lblKpi1Sub;
@@ -21,15 +25,19 @@ namespace VintageMagazaOtomasyonu
         private System.Windows.Forms.Label lblKpi4Title, lblKpi4Value, lblKpi4Sub;
 
         private System.Windows.Forms.Panel pnlCardSonSatislar, pnlHeaderSonSatislar, pnlCardGrafik, pnlHeaderGrafik;
-        private System.Windows.Forms.Label lblHeaderSonSatislar, lblHeaderGrafik, lblSubGrafik;
+        private System.Windows.Forms.Label lblHeaderSonSatislar, lblHeaderGrafik;
         private System.Windows.Forms.Button btnTumunuGor;
+        private System.Windows.Forms.ComboBox cmbGrafikDonem;
         private System.Windows.Forms.DataGridView dgvSonSatislar;
         private System.Windows.Forms.DataVisualization.Charting.Chart chartSatislar;
 
-        private System.Windows.Forms.Panel pnlCardHizli, pnlHeaderHizli, pnlCardStokOzeti, pnlHeaderStokOzeti;
-        private System.Windows.Forms.Label lblHeaderHizli, lblHeaderStokOzeti, lblStokAltBilgi;
-        private System.Windows.Forms.Button btnHizliUrun, btnHizliSatis, btnHizliMusteri, btnHizliRapor;
-        private System.Windows.Forms.DataGridView dgvStokOzeti;
+        private System.Windows.Forms.Panel pnlCardStokDurumu, pnlHeaderStokDurumu, pnlCardHizli, pnlHeaderHizli;
+        private System.Windows.Forms.Label lblHeaderStokDurumu, lblStokSub, lblHeaderHizli;
+        private System.Windows.Forms.Panel pnlStokItem0, pnlStokItem1, pnlStokItem2, pnlStokItem3;
+        private System.Windows.Forms.PictureBox picStok0, picStok1, picStok2, picStok3;
+        private System.Windows.Forms.Label lblStokAd0, lblStokAd1, lblStokAd2, lblStokAd3;
+        private System.Windows.Forms.Label lblStokBilgi0, lblStokBilgi1, lblStokBilgi2, lblStokBilgi3;
+        private System.Windows.Forms.Button btnHizliYeniUrun, btnHizliStokGuncelle, btnHizliSatisYap, btnHizliMusteriEkle;
 
         protected override void Dispose(bool disposing)
         {
@@ -37,12 +45,12 @@ namespace VintageMagazaOtomasyonu
             base.Dispose(disposing);
         }
 
-        private System.Windows.Forms.Button CreateMenuButton(string text)
+        private System.Windows.Forms.Button CreateSidebarButton(string text, int yPos)
         {
             return new System.Windows.Forms.Button
             {
-                Dock = System.Windows.Forms.DockStyle.Top,
-                Height = 42,
+                Location = new System.Drawing.Point(14, yPos),
+                Size = new System.Drawing.Size(202, 40),
                 Text = text,
                 UseVisualStyleBackColor = false
             };
@@ -56,19 +64,19 @@ namespace VintageMagazaOtomasyonu
             string titleText)
         {
             card.Dock = System.Windows.Forms.DockStyle.Fill;
-            card.Margin = new System.Windows.Forms.Padding(8);
-            card.Padding = new System.Windows.Forms.Padding(18, 14, 14, 12);
+            card.Margin = new System.Windows.Forms.Padding(7, 5, 7, 5);
+            card.Padding = new System.Windows.Forms.Padding(16, 16, 14, 10);
 
             lblTitle.AutoSize = true;
-            lblTitle.Location = new System.Drawing.Point(20, 14);
+            lblTitle.Location = new System.Drawing.Point(16, 16);
             lblTitle.Text = titleText;
 
             lblValue.AutoSize = true;
-            lblValue.Location = new System.Drawing.Point(18, 40);
+            lblValue.Location = new System.Drawing.Point(14, 42);
             lblValue.Text = "—";
 
             lblSub.AutoSize = false;
-            lblSub.Location = new System.Drawing.Point(20, 82);
+            lblSub.Location = new System.Drawing.Point(16, 82);
             lblSub.Size = new System.Drawing.Size(220, 20);
             lblSub.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
             lblSub.Text = "Yükleniyor...";
@@ -78,34 +86,70 @@ namespace VintageMagazaOtomasyonu
             card.Controls.Add(lblTitle);
         }
 
+        private void BuildMiniStockCard(
+            System.Windows.Forms.Panel card,
+            System.Windows.Forms.PictureBox pic,
+            System.Windows.Forms.Label lblName,
+            System.Windows.Forms.Label lblStock)
+        {
+            card.Dock = System.Windows.Forms.DockStyle.Fill;
+            card.Margin = new System.Windows.Forms.Padding(6, 6, 6, 4);
+            card.Padding = new System.Windows.Forms.Padding(10, 14, 10, 10);
+
+            lblStock.Dock = System.Windows.Forms.DockStyle.Bottom;
+            lblStock.Height = 24;
+            lblStock.Text = "Stok: —";
+
+            lblName.Dock = System.Windows.Forms.DockStyle.Bottom;
+            lblName.Height = 32;
+            lblName.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            lblName.Text = "Ürün";
+
+            pic.Dock = System.Windows.Forms.DockStyle.Fill;
+
+            card.Click += new System.EventHandler(this.StokCard_Click);
+            pic.Click += new System.EventHandler(this.StokCard_Click);
+            lblName.Click += new System.EventHandler(this.StokCard_Click);
+            lblStock.Click += new System.EventHandler(this.StokCard_Click);
+
+            card.Controls.Add(pic);
+            card.Controls.Add(lblName);
+            card.Controls.Add(lblStock);
+        }
+
         private void InitializeComponent()
         {
-            this.pnlSidebar = new System.Windows.Forms.Panel();
-            this.pnlLogo = new System.Windows.Forms.Panel();
-            this.pnlLogoDivider = new System.Windows.Forms.Panel();
-            this.lblSidebarLogo = new System.Windows.Forms.Label();
-            this.lblSidebarSub = new System.Windows.Forms.Label();
-            this.pnlSidebarFooter = new System.Windows.Forms.Panel();
-            this.lblDbStatus = new System.Windows.Forms.Label();
+            this.components = new System.ComponentModel.Container();
 
-            this.btnNavAnaSayfa = CreateMenuButton("◈   Ana Sayfa");
-            this.btnNavUrunler = CreateMenuButton("✦   Ürünler");
-            this.btnNavTedarik = CreateMenuButton("✦   Stok / Tedarik");
-            this.btnNavKategoriler = CreateMenuButton("✦   Kategoriler");
-            this.btnNavSiparisler = CreateMenuButton("✦   Siparişler");
-            this.btnNavSatislar = CreateMenuButton("✦   Satışlar");
-            this.btnNavMusteriler = CreateMenuButton("✦   Müşteriler");
-            this.btnNavRaporlar = CreateMenuButton("✦   Raporlar");
-            this.btnNavLoglar = CreateMenuButton("✦   İşlem Logları");
-
-            this.pnlMainHost = new System.Windows.Forms.Panel();
-            this.pnlTopHeader = new System.Windows.Forms.Panel();
-            this.pnlTopHeaderLine = new System.Windows.Forms.Panel();
-            this.lblPageTitle = new System.Windows.Forms.Label();
-            this.lblTopMeta = new System.Windows.Forms.Label();
+            this.pnlBanner = new System.Windows.Forms.Panel();
             this.btnYenile = new System.Windows.Forms.Button();
-            this.pnlContent = new System.Windows.Forms.Panel();
 
+            this.pnlSidebar = new System.Windows.Forms.Panel();
+            this.pnlSidebarBadge = new System.Windows.Forms.Panel();
+            this.lblBadgeTop = new System.Windows.Forms.Label();
+            this.lblBadgeBottom = new System.Windows.Forms.Label();
+            this.pnlMenuHost = new System.Windows.Forms.Panel();
+            this.pnlVintageForever = new System.Windows.Forms.Panel();
+            this.lblVintageForever = new System.Windows.Forms.Label();
+
+            this.btnNavAnaSayfa = CreateSidebarButton("  ⌂   Ana Sayfa", 8);
+            this.btnNavUrunler = CreateSidebarButton("  ◫   Ürünler", 54);
+            this.btnNavTedarik = CreateSidebarButton("  ⚑   Stok / Tedarik", 100);
+            this.btnNavKategoriler = CreateSidebarButton("  ▤   Kategoriler", 146);
+            this.btnNavSiparisler = CreateSidebarButton("  ✎   Siparişler", 192);
+            this.btnNavSatislar = CreateSidebarButton("  ₺   Satışlar", 238);
+            this.btnNavMusteriler = CreateSidebarButton("  ☺   Müşteriler", 284);
+            this.btnNavRaporlar = CreateSidebarButton("  ◔   Raporlar", 330);
+            this.btnNavLoglar = CreateSidebarButton("  ☰   İşlem Logları", 376);
+
+            this.statusStrip = new System.Windows.Forms.StatusStrip();
+            this.tsLblBaglanti = new System.Windows.Forms.ToolStripStatusLabel();
+            this.tsLblKullanici = new System.Windows.Forms.ToolStripStatusLabel();
+            this.tsLblSpacer = new System.Windows.Forms.ToolStripStatusLabel();
+            this.tsLblSaat = new System.Windows.Forms.ToolStripStatusLabel();
+            this.tmrClock = new System.Windows.Forms.Timer(this.components);
+
+            this.pnlContent = new System.Windows.Forms.Panel();
             this.tlpDashboard = new System.Windows.Forms.TableLayoutPanel();
             this.tlpKpi = new System.Windows.Forms.TableLayoutPanel();
             this.tlpMiddle = new System.Windows.Forms.TableLayoutPanel();
@@ -125,61 +169,89 @@ namespace VintageMagazaOtomasyonu
             this.pnlCardGrafik = new System.Windows.Forms.Panel();
             this.pnlHeaderGrafik = new System.Windows.Forms.Panel();
             this.lblHeaderGrafik = new System.Windows.Forms.Label();
-            this.lblSubGrafik = new System.Windows.Forms.Label();
+            this.cmbGrafikDonem = new System.Windows.Forms.ComboBox();
             this.chartSatislar = new System.Windows.Forms.DataVisualization.Charting.Chart();
+
+            this.pnlCardStokDurumu = new System.Windows.Forms.Panel();
+            this.pnlHeaderStokDurumu = new System.Windows.Forms.Panel();
+            this.lblHeaderStokDurumu = new System.Windows.Forms.Label();
+            this.lblStokSub = new System.Windows.Forms.Label();
+            this.tlpStokItems = new System.Windows.Forms.TableLayoutPanel();
+            this.pnlStokItem0 = new System.Windows.Forms.Panel(); this.picStok0 = new System.Windows.Forms.PictureBox(); this.lblStokAd0 = new System.Windows.Forms.Label(); this.lblStokBilgi0 = new System.Windows.Forms.Label();
+            this.pnlStokItem1 = new System.Windows.Forms.Panel(); this.picStok1 = new System.Windows.Forms.PictureBox(); this.lblStokAd1 = new System.Windows.Forms.Label(); this.lblStokBilgi1 = new System.Windows.Forms.Label();
+            this.pnlStokItem2 = new System.Windows.Forms.Panel(); this.picStok2 = new System.Windows.Forms.PictureBox(); this.lblStokAd2 = new System.Windows.Forms.Label(); this.lblStokBilgi2 = new System.Windows.Forms.Label();
+            this.pnlStokItem3 = new System.Windows.Forms.Panel(); this.picStok3 = new System.Windows.Forms.PictureBox(); this.lblStokAd3 = new System.Windows.Forms.Label(); this.lblStokBilgi3 = new System.Windows.Forms.Label();
 
             this.pnlCardHizli = new System.Windows.Forms.Panel();
             this.pnlHeaderHizli = new System.Windows.Forms.Panel();
             this.lblHeaderHizli = new System.Windows.Forms.Label();
             this.tlpHizli = new System.Windows.Forms.TableLayoutPanel();
-            this.btnHizliUrun = new System.Windows.Forms.Button();
-            this.btnHizliSatis = new System.Windows.Forms.Button();
-            this.btnHizliMusteri = new System.Windows.Forms.Button();
-            this.btnHizliRapor = new System.Windows.Forms.Button();
+            this.btnHizliYeniUrun = new System.Windows.Forms.Button();
+            this.btnHizliStokGuncelle = new System.Windows.Forms.Button();
+            this.btnHizliSatisYap = new System.Windows.Forms.Button();
+            this.btnHizliMusteriEkle = new System.Windows.Forms.Button();
 
-            this.pnlCardStokOzeti = new System.Windows.Forms.Panel();
-            this.pnlHeaderStokOzeti = new System.Windows.Forms.Panel();
-            this.lblHeaderStokOzeti = new System.Windows.Forms.Label();
-            this.lblStokAltBilgi = new System.Windows.Forms.Label();
-            this.dgvStokOzeti = new System.Windows.Forms.DataGridView();
-
-            this.pnlMainHost.SuspendLayout();
             this.pnlContent.SuspendLayout();
             this.tlpDashboard.SuspendLayout();
             this.tlpMiddle.SuspendLayout();
             this.pnlCardGrafik.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvSonSatislar)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.dgvStokOzeti)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.chartSatislar)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.picStok0)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.picStok1)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.picStok2)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.picStok3)).BeginInit();
             this.SuspendLayout();
 
-            // 1. SIDEBAR (220px, #1F1C19)
+            // 1. TOP FULL-WIDTH BANNER (0xjpgx3a1ccc.jpg)
+            this.pnlBanner.Dock = System.Windows.Forms.DockStyle.Top;
+            this.pnlBanner.Height = 84;
+            this.pnlBanner.Padding = new System.Windows.Forms.Padding(16, 24, 18, 24);
+            this.btnYenile.Dock = System.Windows.Forms.DockStyle.Right;
+            this.btnYenile.Width = 94;
+            this.btnYenile.Text = "↻ Yenile";
+            this.btnYenile.Click += new System.EventHandler(this.btnYenile_Click);
+            this.pnlBanner.Controls.Add(this.btnYenile);
+
+            // 2. BOTTOM STATUSSTRIP (#231A13)
+            this.statusStrip.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.statusStrip.SizingGrip = false;
+            this.statusStrip.Padding = new System.Windows.Forms.Padding(12, 2, 14, 2);
+            this.tsLblBaglanti.Text = "● Bağlantı Durumu: Kontrol ediliyor...";
+            this.tsLblKullanici.Text = "   |   Kullanıcı: Admin";
+            this.tsLblSpacer.Spring = true;
+            this.tsLblSaat.Text = "00.00.0000 00:00:00";
+            this.statusStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+                this.tsLblBaglanti, this.tsLblKullanici, this.tsLblSpacer, this.tsLblSaat
+            });
+            this.tmrClock.Interval = 1000;
+            this.tmrClock.Tick += new System.EventHandler(this.tmrClock_Tick);
+
+            // 3. LEFT SIDEBAR (~232px)
             this.pnlSidebar.Dock = System.Windows.Forms.DockStyle.Left;
-            this.pnlSidebar.Width = 220;
-            this.pnlSidebar.Padding = new System.Windows.Forms.Padding(0);
+            this.pnlSidebar.Width = 232;
+            this.pnlSidebar.Padding = new System.Windows.Forms.Padding(0, 10, 2, 10);
 
-            this.pnlLogo.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pnlLogo.Height = 82;
-            this.lblSidebarLogo.AutoSize = true;
-            this.lblSidebarLogo.Location = new System.Drawing.Point(20, 18);
-            this.lblSidebarLogo.Text = "Vintage Butik";
-            this.lblSidebarSub.AutoSize = true;
-            this.lblSidebarSub.Location = new System.Drawing.Point(22, 46);
-            this.lblSidebarSub.Text = "Kıyafet Otomasyonu";
-            this.pnlLogoDivider.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.pnlLogoDivider.Height = 1;
-            this.pnlLogo.Controls.Add(this.lblSidebarLogo);
-            this.pnlLogo.Controls.Add(this.lblSidebarSub);
-            this.pnlLogo.Controls.Add(this.pnlLogoDivider);
+            this.pnlSidebarBadge.Dock = System.Windows.Forms.DockStyle.Top;
+            this.pnlSidebarBadge.Height = 84;
+            this.pnlSidebarBadge.Padding = new System.Windows.Forms.Padding(12, 14, 12, 8);
+            this.lblBadgeTop.Dock = System.Windows.Forms.DockStyle.Top;
+            this.lblBadgeTop.Height = 30;
+            this.lblBadgeTop.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblBadgeTop.Text = "VINTAGE";
+            this.lblBadgeBottom.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblBadgeBottom.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblBadgeBottom.Text = "Kıyafet Otomasyonu";
+            this.pnlSidebarBadge.Controls.Add(this.lblBadgeBottom);
+            this.pnlSidebarBadge.Controls.Add(this.lblBadgeTop);
 
-            this.pnlSidebarFooter.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.pnlSidebarFooter.Height = 44;
-            this.pnlSidebarFooter.Padding = new System.Windows.Forms.Padding(16, 10, 12, 10);
-            this.lblDbStatus.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.lblDbStatus.AutoEllipsis = true;
-            this.lblDbStatus.Text = "Bağlanıyor...";
-            this.lblDbStatus.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.pnlSidebarFooter.Controls.Add(this.lblDbStatus);
+            this.pnlVintageForever.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.pnlVintageForever.Height = 48;
+            this.pnlVintageForever.Padding = new System.Windows.Forms.Padding(8);
+            this.lblVintageForever.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblVintageForever.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblVintageForever.Text = "✦ Vintage Forever ✦";
+            this.pnlVintageForever.Controls.Add(this.lblVintageForever);
 
             this.btnNavAnaSayfa.Click += new System.EventHandler(this.btnNavAnaSayfa_Click);
             this.btnNavUrunler.Click += new System.EventHandler(this.btnNavUrunler_Click);
@@ -191,51 +263,22 @@ namespace VintageMagazaOtomasyonu
             this.btnNavRaporlar.Click += new System.EventHandler(this.btnNavRaporlar_Click);
             this.btnNavLoglar.Click += new System.EventHandler(this.btnNavLoglar_Click);
 
-            this.pnlSidebar.Controls.Add(this.pnlSidebarFooter);
-            this.pnlSidebar.Controls.Add(this.btnNavLoglar);
-            this.pnlSidebar.Controls.Add(this.btnNavRaporlar);
-            this.pnlSidebar.Controls.Add(this.btnNavMusteriler);
-            this.pnlSidebar.Controls.Add(this.btnNavSatislar);
-            this.pnlSidebar.Controls.Add(this.btnNavSiparisler);
-            this.pnlSidebar.Controls.Add(this.btnNavKategoriler);
-            this.pnlSidebar.Controls.Add(this.btnNavTedarik);
-            this.pnlSidebar.Controls.Add(this.btnNavUrunler);
-            this.pnlSidebar.Controls.Add(this.btnNavAnaSayfa);
-            this.pnlSidebar.Controls.Add(this.pnlLogo);
+            this.pnlMenuHost.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlMenuHost.AutoScroll = true;
+            this.pnlMenuHost.Controls.AddRange(new System.Windows.Forms.Control[] {
+                btnNavAnaSayfa, btnNavUrunler, btnNavTedarik, btnNavKategoriler,
+                btnNavSiparisler, btnNavSatislar, btnNavMusteriler, btnNavRaporlar, btnNavLoglar
+            });
 
-            // 2. TOP SLIM HEADER STRIP (60px)
-            this.pnlTopHeader.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pnlTopHeader.Height = 60;
-            this.pnlTopHeaderLine.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.pnlTopHeaderLine.Height = 1;
+            this.pnlSidebar.Controls.Add(this.pnlMenuHost);
+            this.pnlSidebar.Controls.Add(this.pnlVintageForever);
+            this.pnlSidebar.Controls.Add(this.pnlSidebarBadge);
 
-            this.lblPageTitle.AutoSize = true;
-            this.lblPageTitle.Location = new System.Drawing.Point(24, 16);
-            this.lblPageTitle.Text = "Genel Bakış";
-
-            this.btnYenile.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnYenile.Location = new System.Drawing.Point(1072, 14);
-            this.btnYenile.Size = new System.Drawing.Size(86, 32);
-            this.btnYenile.Text = "↻ Yenile";
-            this.btnYenile.Click += new System.EventHandler(this.btnYenile_Click);
-
-            this.lblTopMeta.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblTopMeta.AutoSize = false;
-            this.lblTopMeta.Size = new System.Drawing.Size(340, 22);
-            this.lblTopMeta.Location = new System.Drawing.Point(716, 19);
-            this.lblTopMeta.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.lblTopMeta.Text = "Vintage Kıyafet Otomasyonu";
-
-            this.pnlTopHeader.Controls.Add(this.btnYenile);
-            this.pnlTopHeader.Controls.Add(this.lblTopMeta);
-            this.pnlTopHeader.Controls.Add(this.lblPageTitle);
-            this.pnlTopHeader.Controls.Add(this.pnlTopHeaderLine);
-
-            // 3. KPI CARDS
-            BuildKpiCard(pnlKpi1, lblKpi1Title, lblKpi1Value, lblKpi1Sub, "TOPLAM ÜRÜN");
-            BuildKpiCard(pnlKpi2, lblKpi2Title, lblKpi2Value, lblKpi2Sub, "BUGÜNKÜ SATIŞ");
-            BuildKpiCard(pnlKpi3, lblKpi3Title, lblKpi3Value, lblKpi3Sub, "TOPLAM SATIŞ");
-            BuildKpiCard(pnlKpi4, lblKpi4Title, lblKpi4Value, lblKpi4Sub, "MÜŞTERİ SAYISI");
+            // 4. KPI CARDS
+            BuildKpiCard(pnlKpi1, lblKpi1Title, lblKpi1Value, lblKpi1Sub, "Toplam Ürün");
+            BuildKpiCard(pnlKpi2, lblKpi2Title, lblKpi2Value, lblKpi2Sub, "Bugünkü Satış");
+            BuildKpiCard(pnlKpi3, lblKpi3Title, lblKpi3Value, lblKpi3Sub, "Aylık Satış");
+            BuildKpiCard(pnlKpi4, lblKpi4Title, lblKpi4Value, lblKpi4Sub, "Müşteri Sayısı");
 
             this.tlpKpi.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tlpKpi.ColumnCount = 4;
@@ -248,49 +291,54 @@ namespace VintageMagazaOtomasyonu
             this.tlpKpi.Controls.Add(this.pnlKpi3, 2, 0);
             this.tlpKpi.Controls.Add(this.pnlKpi4, 3, 0);
 
-            // 4. MIDDLE SECTION: SON SATISLAR + CHART
+            // 5. MIDDLE: SON SATISLAR + SATIS GRAFIGI
             this.pnlCardSonSatislar.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pnlCardSonSatislar.Margin = new System.Windows.Forms.Padding(8);
-            this.pnlCardSonSatislar.Padding = new System.Windows.Forms.Padding(16, 12, 16, 14);
+            this.pnlCardSonSatislar.Margin = new System.Windows.Forms.Padding(7);
+            this.pnlCardSonSatislar.Padding = new System.Windows.Forms.Padding(16, 12, 18, 16);
+
             this.pnlHeaderSonSatislar.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlHeaderSonSatislar.Height = 36;
+            this.pnlHeaderSonSatislar.Padding = new System.Windows.Forms.Padding(0, 2, 0, 4);
+            this.lblHeaderSonSatislar.Dock = System.Windows.Forms.DockStyle.Left;
             this.lblHeaderSonSatislar.AutoSize = true;
-            this.lblHeaderSonSatislar.Location = new System.Drawing.Point(0, 6);
+            this.lblHeaderSonSatislar.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.lblHeaderSonSatislar.Text = "Son Satışlar";
-            this.btnTumunuGor.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnTumunuGor.Location = new System.Drawing.Point(490, 2);
-            this.btnTumunuGor.Size = new System.Drawing.Size(110, 28);
+            this.btnTumunuGor.Dock = System.Windows.Forms.DockStyle.Right;
+            this.btnTumunuGor.Width = 116;
             this.btnTumunuGor.Text = "Tümünü Gör →";
             this.btnTumunuGor.Click += new System.EventHandler(this.btnTumunuGor_Click);
             this.pnlHeaderSonSatislar.Controls.Add(this.btnTumunuGor);
             this.pnlHeaderSonSatislar.Controls.Add(this.lblHeaderSonSatislar);
+
             this.dgvSonSatislar.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlCardSonSatislar.Controls.Add(this.dgvSonSatislar);
             this.pnlCardSonSatislar.Controls.Add(this.pnlHeaderSonSatislar);
 
             this.pnlCardGrafik.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pnlCardGrafik.Size = new System.Drawing.Size(440, 300);
-            this.pnlCardGrafik.Margin = new System.Windows.Forms.Padding(8);
-            this.pnlCardGrafik.Padding = new System.Windows.Forms.Padding(16, 12, 16, 12);
+            this.pnlCardGrafik.Size = new System.Drawing.Size(440, 290);
+            this.pnlCardGrafik.Margin = new System.Windows.Forms.Padding(7);
+            this.pnlCardGrafik.Padding = new System.Windows.Forms.Padding(16, 12, 18, 16);
+
             this.pnlHeaderGrafik.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlHeaderGrafik.Height = 36;
+            this.pnlHeaderGrafik.Padding = new System.Windows.Forms.Padding(0, 4, 0, 4);
+            this.lblHeaderGrafik.Dock = System.Windows.Forms.DockStyle.Left;
             this.lblHeaderGrafik.AutoSize = true;
-            this.lblHeaderGrafik.Location = new System.Drawing.Point(0, 6);
+            this.lblHeaderGrafik.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.lblHeaderGrafik.Text = "Satış Grafiği";
-            this.lblSubGrafik.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblSubGrafik.AutoSize = false;
-            this.lblSubGrafik.Size = new System.Drawing.Size(160, 20);
-            this.lblSubGrafik.Location = new System.Drawing.Point(240, 8);
-            this.lblSubGrafik.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.lblSubGrafik.Text = "Günlük Ciro (₺)";
-            this.pnlHeaderGrafik.Controls.Add(this.lblSubGrafik);
+            this.cmbGrafikDonem.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbGrafikDonem.Items.AddRange(new object[] { "Bu Ay", "Son 3 Ay", "Tüm Zamanlar" });
+            this.cmbGrafikDonem.Dock = System.Windows.Forms.DockStyle.Right;
+            this.cmbGrafikDonem.Width = 128;
+            this.cmbGrafikDonem.SelectedIndexChanged += new System.EventHandler(this.cmbGrafikDonem_SelectedIndexChanged);
+            this.pnlHeaderGrafik.Controls.Add(this.cmbGrafikDonem);
             this.pnlHeaderGrafik.Controls.Add(this.lblHeaderGrafik);
 
             var chartArea = new System.Windows.Forms.DataVisualization.Charting.ChartArea("MainArea");
             var series = new System.Windows.Forms.DataVisualization.Charting.Series("GunlukCiro");
             this.chartSatislar.ChartAreas.Add(chartArea);
             this.chartSatislar.Series.Add(series);
-            this.chartSatislar.Size = new System.Drawing.Size(400, 240);
+            this.chartSatislar.Size = new System.Drawing.Size(400, 220);
             this.chartSatislar.MinimumSize = new System.Drawing.Size(50, 50);
             this.chartSatislar.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlCardGrafik.Controls.Add(this.chartSatislar);
@@ -305,19 +353,56 @@ namespace VintageMagazaOtomasyonu
             this.tlpMiddle.Controls.Add(this.pnlCardSonSatislar, 0, 0);
             this.tlpMiddle.Controls.Add(this.pnlCardGrafik, 1, 0);
 
-            // 5. BOTTOM SECTION: HIZLI ISLEMLER + STOK/ARSIV OZETI
+            // 6. BOTTOM: STOK DURUMU (4 RESIMLI URUN ETIKETI) + HIZLI ISLEMLER
+            this.pnlCardStokDurumu.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlCardStokDurumu.Margin = new System.Windows.Forms.Padding(7);
+            this.pnlCardStokDurumu.Padding = new System.Windows.Forms.Padding(16, 12, 18, 16);
+
+            this.pnlHeaderStokDurumu.Dock = System.Windows.Forms.DockStyle.Top;
+            this.pnlHeaderStokDurumu.Height = 32;
+            this.lblHeaderStokDurumu.Dock = System.Windows.Forms.DockStyle.Left;
+            this.lblHeaderStokDurumu.AutoSize = true;
+            this.lblHeaderStokDurumu.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.lblHeaderStokDurumu.Text = "Stok Durumu";
+            this.lblStokSub.Dock = System.Windows.Forms.DockStyle.Right;
+            this.lblStokSub.Width = 220;
+            this.lblStokSub.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.lblStokSub.Text = "Öne çıkan vintage ürünler";
+            this.pnlHeaderStokDurumu.Controls.Add(this.lblStokSub);
+            this.pnlHeaderStokDurumu.Controls.Add(this.lblHeaderStokDurumu);
+
+            BuildMiniStockCard(pnlStokItem0, picStok0, lblStokAd0, lblStokBilgi0);
+            BuildMiniStockCard(pnlStokItem1, picStok1, lblStokAd1, lblStokBilgi1);
+            BuildMiniStockCard(pnlStokItem2, picStok2, lblStokAd2, lblStokBilgi2);
+            BuildMiniStockCard(pnlStokItem3, picStok3, lblStokAd3, lblStokBilgi3);
+
+            this.tlpStokItems.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tlpStokItems.ColumnCount = 4;
+            this.tlpStokItems.RowCount = 1;
+            for (int i = 0; i < 4; i++)
+                this.tlpStokItems.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tlpStokItems.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpStokItems.Controls.Add(this.pnlStokItem0, 0, 0);
+            this.tlpStokItems.Controls.Add(this.pnlStokItem1, 1, 0);
+            this.tlpStokItems.Controls.Add(this.pnlStokItem2, 2, 0);
+            this.tlpStokItems.Controls.Add(this.pnlStokItem3, 3, 0);
+
+            this.pnlCardStokDurumu.Controls.Add(this.tlpStokItems);
+            this.pnlCardStokDurumu.Controls.Add(this.pnlHeaderStokDurumu);
+
             this.pnlCardHizli.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pnlCardHizli.Margin = new System.Windows.Forms.Padding(8);
-            this.pnlCardHizli.Padding = new System.Windows.Forms.Padding(16, 12, 16, 14);
+            this.pnlCardHizli.Margin = new System.Windows.Forms.Padding(7);
+            this.pnlCardHizli.Padding = new System.Windows.Forms.Padding(16, 12, 18, 16);
+
             this.pnlHeaderHizli.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pnlHeaderHizli.Height = 34;
+            this.pnlHeaderHizli.Height = 32;
             this.lblHeaderHizli.AutoSize = true;
-            this.lblHeaderHizli.Location = new System.Drawing.Point(0, 5);
+            this.lblHeaderHizli.Location = new System.Drawing.Point(0, 4);
             this.lblHeaderHizli.Text = "Hızlı İşlemler";
             this.pnlHeaderHizli.Controls.Add(this.lblHeaderHizli);
 
             this.tlpHizli.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tlpHizli.Padding = new System.Windows.Forms.Padding(0, 8, 0, 0);
+            this.tlpHizli.Padding = new System.Windows.Forms.Padding(0, 6, 0, 0);
             this.tlpHizli.ColumnCount = 2;
             this.tlpHizli.RowCount = 2;
             this.tlpHizli.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
@@ -325,65 +410,44 @@ namespace VintageMagazaOtomasyonu
             this.tlpHizli.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
             this.tlpHizli.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
 
-            this.btnHizliUrun.Dock = System.Windows.Forms.DockStyle.Fill; this.btnHizliUrun.Margin = new System.Windows.Forms.Padding(6);
-            this.btnHizliUrun.Text = "＋   Yeni Ürün Ekle"; this.btnHizliUrun.Click += new System.EventHandler(this.btnHizliUrun_Click);
+            this.btnHizliYeniUrun.Dock = System.Windows.Forms.DockStyle.Fill; this.btnHizliYeniUrun.Margin = new System.Windows.Forms.Padding(6);
+            this.btnHizliYeniUrun.Text = "＋  Yeni Ürün Ekle"; this.btnHizliYeniUrun.Click += new System.EventHandler(this.btnHizliYeniUrun_Click);
 
-            this.btnHizliSatis.Dock = System.Windows.Forms.DockStyle.Fill; this.btnHizliSatis.Margin = new System.Windows.Forms.Padding(6);
-            this.btnHizliSatis.Text = "₺   Satış Yap"; this.btnHizliSatis.Click += new System.EventHandler(this.btnHizliSatis_Click);
+            this.btnHizliStokGuncelle.Dock = System.Windows.Forms.DockStyle.Fill; this.btnHizliStokGuncelle.Margin = new System.Windows.Forms.Padding(6);
+            this.btnHizliStokGuncelle.Text = "↻  Stok Güncelle"; this.btnHizliStokGuncelle.Click += new System.EventHandler(this.btnHizliStokGuncelle_Click);
 
-            this.btnHizliMusteri.Dock = System.Windows.Forms.DockStyle.Fill; this.btnHizliMusteri.Margin = new System.Windows.Forms.Padding(6);
-            this.btnHizliMusteri.Text = "☺   Müşteri Ekle"; this.btnHizliMusteri.Click += new System.EventHandler(this.btnHizliMusteri_Click);
+            this.btnHizliSatisYap.Dock = System.Windows.Forms.DockStyle.Fill; this.btnHizliSatisYap.Margin = new System.Windows.Forms.Padding(6);
+            this.btnHizliSatisYap.Text = "₺  Satış Yap"; this.btnHizliSatisYap.Click += new System.EventHandler(this.btnHizliSatisYap_Click);
 
-            this.btnHizliRapor.Dock = System.Windows.Forms.DockStyle.Fill; this.btnHizliRapor.Margin = new System.Windows.Forms.Padding(6);
-            this.btnHizliRapor.Text = "▤   Raporları Gör"; this.btnHizliRapor.Click += new System.EventHandler(this.btnHizliRapor_Click);
+            this.btnHizliMusteriEkle.Dock = System.Windows.Forms.DockStyle.Fill; this.btnHizliMusteriEkle.Margin = new System.Windows.Forms.Padding(6);
+            this.btnHizliMusteriEkle.Text = "☺  Müşteri Ekle"; this.btnHizliMusteriEkle.Click += new System.EventHandler(this.btnHizliMusteriEkle_Click);
 
-            this.tlpHizli.Controls.Add(this.btnHizliUrun, 0, 0);
-            this.tlpHizli.Controls.Add(this.btnHizliSatis, 1, 0);
-            this.tlpHizli.Controls.Add(this.btnHizliMusteri, 0, 1);
-            this.tlpHizli.Controls.Add(this.btnHizliRapor, 1, 1);
+            this.tlpHizli.Controls.Add(this.btnHizliYeniUrun, 0, 0);
+            this.tlpHizli.Controls.Add(this.btnHizliStokGuncelle, 1, 0);
+            this.tlpHizli.Controls.Add(this.btnHizliSatisYap, 0, 1);
+            this.tlpHizli.Controls.Add(this.btnHizliMusteriEkle, 1, 1);
 
             this.pnlCardHizli.Controls.Add(this.tlpHizli);
             this.pnlCardHizli.Controls.Add(this.pnlHeaderHizli);
 
-            this.pnlCardStokOzeti.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pnlCardStokOzeti.Margin = new System.Windows.Forms.Padding(8);
-            this.pnlCardStokOzeti.Padding = new System.Windows.Forms.Padding(16, 12, 16, 14);
-            this.pnlHeaderStokOzeti.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pnlHeaderStokOzeti.Height = 34;
-            this.lblHeaderStokOzeti.AutoSize = true;
-            this.lblHeaderStokOzeti.Location = new System.Drawing.Point(0, 5);
-            this.lblHeaderStokOzeti.Text = "Stok / Arşiv Özeti";
-            this.lblStokAltBilgi.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblStokAltBilgi.AutoSize = false;
-            this.lblStokAltBilgi.Size = new System.Drawing.Size(220, 20);
-            this.lblStokAltBilgi.Location = new System.Drawing.Point(340, 7);
-            this.lblStokAltBilgi.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.lblStokAltBilgi.Text = "Yükleniyor...";
-            this.pnlHeaderStokOzeti.Controls.Add(this.lblStokAltBilgi);
-            this.pnlHeaderStokOzeti.Controls.Add(this.lblHeaderStokOzeti);
-
-            this.dgvStokOzeti.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pnlCardStokOzeti.Controls.Add(this.dgvStokOzeti);
-            this.pnlCardStokOzeti.Controls.Add(this.pnlHeaderStokOzeti);
-
             this.tlpBottom.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tlpBottom.ColumnCount = 2;
             this.tlpBottom.RowCount = 1;
-            this.tlpBottom.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 44F));
-            this.tlpBottom.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 56F));
+            this.tlpBottom.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 60F));
+            this.tlpBottom.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 40F));
             this.tlpBottom.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tlpBottom.Controls.Add(this.pnlCardHizli, 0, 0);
-            this.tlpBottom.Controls.Add(this.pnlCardStokOzeti, 1, 0);
+            this.tlpBottom.Controls.Add(this.pnlCardStokDurumu, 0, 0);
+            this.tlpBottom.Controls.Add(this.pnlCardHizli, 1, 0);
 
-            // 6. MAIN DASHBOARD + SINGLE PAGE PANEL HOST
+            // 7. MAIN DASHBOARD & CONTENT PANEL
             this.tlpDashboard.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tlpDashboard.Padding = new System.Windows.Forms.Padding(16, 12, 16, 14);
+            this.tlpDashboard.Padding = new System.Windows.Forms.Padding(12, 10, 12, 10);
             this.tlpDashboard.ColumnCount = 1;
             this.tlpDashboard.RowCount = 3;
             this.tlpDashboard.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tlpDashboard.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 128F));
-            this.tlpDashboard.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 53F));
-            this.tlpDashboard.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 47F));
+            this.tlpDashboard.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 122F));
+            this.tlpDashboard.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 51F));
+            this.tlpDashboard.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 49F));
             this.tlpDashboard.Controls.Add(this.tlpKpi, 0, 0);
             this.tlpDashboard.Controls.Add(this.tlpMiddle, 0, 1);
             this.tlpDashboard.Controls.Add(this.tlpBottom, 0, 2);
@@ -391,14 +455,13 @@ namespace VintageMagazaOtomasyonu
             this.pnlContent.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlContent.Controls.Add(this.tlpDashboard);
 
-            this.pnlMainHost.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pnlMainHost.Controls.Add(this.pnlContent);
-            this.pnlMainHost.Controls.Add(this.pnlTopHeader);
-
+            // Dock sırası: Fill -> Left -> Bottom -> Top (Banner tam üst genişlik, StatusStrip tam alt genişlik)
             this.ClientSize = new System.Drawing.Size(1400, 860);
-            this.MinimumSize = new System.Drawing.Size(1220, 740);
-            this.Controls.Add(this.pnlMainHost);
+            this.MinimumSize = new System.Drawing.Size(1220, 760);
+            this.Controls.Add(this.pnlContent);
             this.Controls.Add(this.pnlSidebar);
+            this.Controls.Add(this.statusStrip);
+            this.Controls.Add(this.pnlBanner);
             this.Name = "Form1";
             this.Text = "Vintage Kıyafet Otomasyonu";
 
@@ -406,11 +469,14 @@ namespace VintageMagazaOtomasyonu
             this.tlpMiddle.ResumeLayout(false);
             this.tlpDashboard.ResumeLayout(false);
             this.pnlContent.ResumeLayout(false);
-            this.pnlMainHost.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.dgvSonSatislar)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.dgvStokOzeti)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.chartSatislar)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.picStok0)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.picStok1)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.picStok2)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.picStok3)).EndInit();
             this.ResumeLayout(false);
+            this.PerformLayout();
         }
     }
 }
