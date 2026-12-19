@@ -117,6 +117,12 @@ Bu proje, **Microsoft SQL Server (MSSQL)** üzerinde **3NF (Üçüncü Normal Fo
 - [x] **16.4** `Form1` tam genişlik `0xjpgx3a1ccc.jpg` üst banner, `230px` koyu deri/denim sidebar (`REFA86A000.jpg` rozet + `Vintage Forever` alt etiket), `StatusStrip` (`Bağlantı Durumu: Aktif`, `Kullanıcı: Admin`, canlı saat), 4 yırtık kağıt KPI kartı, `Son Satışlar`, dönem filtreli `Satış Grafiği`, 4 resimli `Stok Durumu` ve `Hızlı İşlemler` panellerinin uygulanması — **Yapıldı**
 - [x] **16.5** `MSBuild.exe` (`Debug` & `Release`) derleme ve tüm görsellerin/formların çalışma zamanı doğrulaması — **Yapıldı**
 
+### Aşama 17: Tüm Ürünler İçin Özel Görseller & Görsel Ürün Kataloğu (`FrmUrunler`)
+- [x] **17.1** Veritabanındaki 16 ürünün tamamı için (`VNT-90-001.jpg` – `VNT-80-016.jpg`) ürün isimlerine uygun görsellerin `Assets\Products\` altına yerleştirilmesi ve `.csproj` çıktısına eklenmesi — **Yapıldı**
+- [x] **17.2** `VintageTheme.LoadProductImage` yardımcısının eklenmesi ve `Form1` Stok Durumu kartlarının birebir ürün koduna göre görselleştirilmesi — **Yapıldı**
+- [x] **17.3** `FrmUrunler` ekranına küçük resim sütunu (`DataGridViewImageColumn`), seçili ürün büyük önizleme kartı (`PictureBox`) ve Scrapbook **Görsel Vitrin / Tablo** geçiş görünümünün eklenmesi — **Yapıldı**
+- [x] **17.4** `MSBuild.exe` (`Debug` & `Release`) derleme ve canlı ekran görüntüsü ile doğrulama — **Yapıldı**
+
 ---
 
 ## Veritabanı Çalıştırma Sırası

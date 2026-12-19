@@ -383,18 +383,6 @@ namespace VintageMagazaOtomasyonu
             OpenPageInPanel(btnNavLoglar, "İşlem Logları (Trigger Denetimi)", new FrmIslemLoglari(tableFilter));
         }
 
-        private Image GetThumbnailForProduct(string categoryName, string productName, int slotIndex)
-        {
-            string[] orderedSet =
-            {
-                "urun_2_leather.jpg",
-                "urun_1_denim.jpg",
-                "urun_3_dress.jpg",
-                "urun_4_bag.jpg"
-            };
-            return VintageTheme.LoadAssetImage(orderedSet[slotIndex % orderedSet.Length]);
-        }
-
         private void LoadDashboardData()
         {
             string info;
@@ -503,6 +491,7 @@ namespace VintageMagazaOtomasyonu
                 if (i < topProducts.Rows.Count)
                 {
                     DataRow r = topProducts.Rows[i];
+                    string kod = Convert.ToString(r["UrunKodu"]);
                     string ad = Convert.ToString(r["UrunAdi"]);
                     string kat = Convert.ToString(r["KategoriAdi"]);
                     string donem = Convert.ToString(r["Donem"]);
@@ -510,7 +499,7 @@ namespace VintageMagazaOtomasyonu
                     decimal fiyat = Convert.ToDecimal(r["SatisFiyati"]);
 
                     cards[i].Visible = true;
-                    pics[i].Image = GetThumbnailForProduct(kat, ad, i);
+                    pics[i].Image = VintageTheme.LoadProductImage(kod, kat, ad);
                     names[i].Text = string.Format("{0} ({1})", ad, donem);
                     stocks[i].Text = string.Format("Stok: {0}  •  {1:N0} ₺", stok, fiyat);
                 }

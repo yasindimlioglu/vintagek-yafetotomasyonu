@@ -122,6 +122,56 @@ namespace VintageMagazaOtomasyonu.Theme
             return null;
         }
 
+        /// <summary>
+        /// Ürün koduna göre Assets\Products\{UrunKodu}.jpg görselini yükler;
+        /// yeni eklenen ürünlerde kategori/ad eşleştirmesiyle uygun görsele düşer.
+        /// </summary>
+        public static Image LoadProductImage(string urunKodu, string kategoriAdi = null, string urunAdi = null)
+        {
+            if (!string.IsNullOrWhiteSpace(urunKodu))
+            {
+                string safeCode = urunKodu.Trim();
+                Image exact = LoadAssetImage(Path.Combine("Products", safeCode + ".jpg"));
+                if (exact != null) return exact;
+            }
+
+            string text = ((kategoriAdi ?? "") + " " + (urunAdi ?? "")).ToLowerInvariant();
+            if (text.Contains("deri") || text.Contains("motorcu"))
+                return LoadAssetImage(Path.Combine("Products", "VNT-80-002.jpg")) ?? LoadAssetImage("urun_2_leather.jpg");
+            if (text.Contains("süet") || text.Contains("kovboy"))
+                return LoadAssetImage(Path.Combine("Products", "VNT-70-011.jpg")) ?? LoadAssetImage("urun_2_leather.jpg");
+            if (text.Contains("rüzgarlık") || text.Contains("yağmurluk"))
+                return LoadAssetImage(Path.Combine("Products", "VNT-90-015.jpg")) ?? LoadAssetImage("urun_1_denim.jpg");
+            if (text.Contains("kadife") || text.Contains("blazer"))
+                return LoadAssetImage(Path.Combine("Products", "VNT-80-016.jpg")) ?? LoadAssetImage("urun_2_leather.jpg");
+            if (text.Contains("denim") || text.Contains("ceket") || text.Contains("mont"))
+                return LoadAssetImage(Path.Combine("Products", "VNT-90-001.jpg")) ?? LoadAssetImage("urun_1_denim.jpg");
+            if (text.Contains("kargo") || text.Contains("paraşüt"))
+                return LoadAssetImage(Path.Combine("Products", "VNT-Y2K-006.jpg")) ?? LoadAssetImage("urun_1_denim.jpg");
+            if (text.Contains("jean") || text.Contains("pantolon"))
+                return LoadAssetImage(Path.Combine("Products", "VNT-90-005.jpg")) ?? LoadAssetImage("urun_1_denim.jpg");
+            if (text.Contains("slip") || text.Contains("saten"))
+                return LoadAssetImage(Path.Combine("Products", "VNT-90-004.jpg")) ?? LoadAssetImage("urun_3_dress.jpg");
+            if (text.Contains("etek"))
+                return LoadAssetImage(Path.Combine("Products", "VNT-60-014.jpg")) ?? LoadAssetImage("urun_3_dress.jpg");
+            if (text.Contains("elbise"))
+                return LoadAssetImage(Path.Combine("Products", "VNT-70-003.jpg")) ?? LoadAssetImage("urun_3_dress.jpg");
+            if (text.Contains("bluz"))
+                return LoadAssetImage(Path.Combine("Products", "VNT-80-007.jpg")) ?? LoadAssetImage("urun_3_dress.jpg");
+            if (text.Contains("gömlek") || text.Contains("flanel") || text.Contains("oduncu"))
+                return LoadAssetImage(Path.Combine("Products", "VNT-90-008.jpg")) ?? LoadAssetImage("urun_1_denim.jpg");
+            if (text.Contains("sweatshirt"))
+                return LoadAssetImage(Path.Combine("Products", "VNT-90-009.jpg")) ?? LoadAssetImage("urun_1_denim.jpg");
+            if (text.Contains("kazak") || text.Contains("triko"))
+                return LoadAssetImage(Path.Combine("Products", "VNT-80-010.jpg")) ?? LoadAssetImage("urun_3_dress.jpg");
+            if (text.Contains("gözlük"))
+                return LoadAssetImage(Path.Combine("Products", "VNT-90-013.jpg")) ?? LoadAssetImage("urun_4_bag.jpg");
+            if (text.Contains("çanta") || text.Contains("aksesuar"))
+                return LoadAssetImage(Path.Combine("Products", "VNT-Y2K-012.jpg")) ?? LoadAssetImage("urun_4_bag.jpg");
+
+            return LoadAssetImage("urun_1_denim.jpg");
+        }
+
         public static void DrawCoverImage(Graphics g, Image img, Rectangle dest)
         {
             if (img == null || dest.Width <= 0 || dest.Height <= 0) return;
@@ -375,7 +425,7 @@ namespace VintageMagazaOtomasyonu.Theme
 
                 c.Top = Math.Max(14, c.Top - shiftUp);
 
-                if (c is DataGridView || c is TabControl)
+                if (c is DataGridView || c is TabControl || c is FlowLayoutPanel)
                 {
                     c.Height += shiftUp;
                     c.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
